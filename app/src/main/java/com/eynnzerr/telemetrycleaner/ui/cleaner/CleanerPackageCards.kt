@@ -324,12 +324,14 @@ private fun ComponentRow(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-            Checkbox(
-                checked = packageName in state.selectedPackageNames,
-                enabled = state.canSelectPackage(result),
-                onCheckedChange = { onIntent(CleanerIntent.TogglePackage(packageName)) },
-                modifier = Modifier.semantics { contentDescription = selectionLabel },
-            )
+            if (!result.entry.detectionOnly) {
+                Checkbox(
+                    checked = packageName in state.selectedPackageNames,
+                    enabled = state.canSelectPackage(result),
+                    onCheckedChange = { onIntent(CleanerIntent.TogglePackage(packageName)) },
+                    modifier = Modifier.semantics { contentDescription = selectionLabel },
+                )
+            }
             Column(
                 Modifier.weight(1f).padding(top = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -343,6 +345,9 @@ private fun ComponentRow(
                         style = MaterialTheme.typography.titleMediumEmphasized,
                         modifier = Modifier.weight(1f, fill = false),
                     )
+                    if (result.entry.detectionOnly) {
+                        StatusBadge(stringResource(R.string.detect_only), StatusTone.NEUTRAL)
+                    }
                     if (typeBadge != null) {
                         StatusBadge(stringResource(typeBadge.first), typeBadge.second)
                     }

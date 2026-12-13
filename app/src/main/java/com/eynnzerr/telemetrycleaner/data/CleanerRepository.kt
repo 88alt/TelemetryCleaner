@@ -19,6 +19,7 @@ import com.eynnzerr.telemetrycleaner.data.packagemanager.toLookupResult
 import com.eynnzerr.telemetrycleaner.data.preferences.AutoCleanupHistoryStore
 import com.eynnzerr.telemetrycleaner.data.preferences.AutoCleanupRemoval
 import com.eynnzerr.telemetrycleaner.data.preferences.CleanerSettings
+import com.eynnzerr.telemetrycleaner.data.preferences.removalKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
@@ -141,7 +142,7 @@ class CleanerRepository internal constructor(
     suspend fun scan(): ScanSnapshot = sessionManager.withPackageCommands { commands, _ ->
         val manager = appContext.packageManager
         val customEntries = settings.readPreferences().customPackageNames.sorted().map(::customEntry)
-        scanPackages(commands, PackageDirectory.variants.values + customEntries, manager)
+        settings.compare(scanPackages(commands, PackageDirectory.variants.values + customEntries, manager))
     }
 
     /** Verifies whether an exact package name exists in an actionable state on the device. */
@@ -194,12 +195,16 @@ class CleanerRepository internal constructor(
                 val managedNames = PackageDirectory.variants.keys + preferences.customPackageNames
                 targets.distinct().map { target ->
                     currentCoroutineContext().ensureActive()
-                    if (target.packageName !in managedNames) {
+                    if (target.packageName !in managedNames ||
+                        PackageDirectory.variants[target.packageName]?.detectionOnly == true
+                    ) {
                         return@map ChangeOutcome(target, false, ChangeFailure.NotManaged)
                     }
                     if (action != PackageAction.RESTORE && target.packageName in CriticalSystemPackages.names) {
                         return@map ChangeOutcome(target, false, ChangeFailure.ProtectedSystemPackage)
                     }
+                    val serial = target.userSerialNumber ?: userSerialNumber(target.userId)
+                    var submitted = false
                     val outcome = changePackage(
                         commands = commands,
                         backend = backend,
@@ -209,10 +214,22 @@ class CleanerRepository internal constructor(
                         dhizukuFallbackEnabled = preferences.dhizukuFallbackEnabled,
                         submitDeniedFailure = ChangeFailure.SpaceStateUnverified,
                         canSubmit = {
-                            val expectedSerial = target.userSerialNumber
-                            expectedSerial == null || userSerialNumber(target.userId) == expectedSerial
+                            val allowed = serial == null || userSerialNumber(target.userId) == serial
+                            submitted = submitted || allowed
+                            allowed
                         },
                     )
+                    // An already absent package can return success without submitting a removal.
+                    if (outcome.success && serial != null && (submitted || action != PackageAction.UNINSTALL)) {
+                        val state = when (action) {
+                            PackageAction.UNINSTALL -> PackageState.RESTORABLE
+                            PackageAction.RESTORE -> PackageState.INSTALLED
+                            PackageAction.DISABLE -> if (outcome.hiddenInstead) PackageState.HIDDEN else PackageState.DISABLED
+                        }
+                        withContext(NonCancellable) {
+                            settings.recordAction(removalKey(serial, target.packageName), state, automatic = false)
+                        }
+                    }
                     val denialLog = outcome.denialLog
                     if (denialLog == null) {
                         outcome
@@ -237,22 +254,37 @@ class CleanerRepository internal constructor(
             if (!initialPreferences.autoCleanupEnabled) {
                 return@withPackageCommands AutoCleanupResult(hasSpaces = false, outcomes = emptyList())
             }
-            val snapshot = scanPackages(commands, PackageDirectory.autoCleanupNames.map(PackageDirectory.variants::getValue))
+            val entries = initialPreferences.removals.map { it.substringAfter(':') }.distinct().mapNotNull { name ->
+                if (name in CriticalSystemPackages.names) return@mapNotNull null
+                val entry = PackageDirectory.variants[name]
+                    ?: name.takeIf { it in initialPreferences.customPackageNames }?.let { customEntry(it) }
+                entry?.takeUnless { it.detectionOnly }
+            }
+            if (entries.isEmpty()) return@withPackageCommands AutoCleanupResult(true, emptyList())
+            val snapshot = scanPackages(commands, entries)
             val users = snapshot.users.associateBy(AndroidUser::id)
             val spaces = initialPreferences.selectedUsers(snapshot)
             val targets = snapshot.targetsFor(
                 action = PackageAction.UNINSTALL,
                 selectedUserIds = spaces,
                 includeDisabledForUninstall = false,
-            )
+            ).filter { target ->
+                val serial = users.getValue(target.userId).serialNumber ?: return@filter false
+                removalKey(serial, target.packageName) in initialPreferences.removals
+            }
             val hasUnverifiedPackages = snapshot.packages.any { detected ->
-                spaces.any { detected.users[it] == PackageState.UNKNOWN }
+                spaces.any checkSpace@{ id ->
+                    val serial = users.getValue(id).serialNumber ?: return@checkSpace false
+                    removalKey(serial, detected.entry.packageName) in initialPreferences.removals &&
+                        detected.users[id] == PackageState.UNKNOWN
+                }
             }
             var submittedChange = false
             try {
                 val outcomes = targets.map { target ->
                     operationContext.ensureActive()
                     val user = users.getValue(target.userId)
+                    val key = removalKey(requireNotNull(user.serialNumber), target.packageName)
                     var allowedToSubmit: Boolean? = null
                     val outcome = changePackage(
                         commands = commands,
@@ -265,7 +297,7 @@ class CleanerRepository internal constructor(
                         operationContext.ensureActive()
                         val latest = settings.readPreferences()
                         operationContext.ensureActive()
-                        val allowed = latest.autoCleanupEnabled &&
+                        val allowed = latest.autoCleanupEnabled && key in latest.removals &&
                             serial == user.serialNumber && latest.includes(user, snapshot.currentUserId)
                         allowedToSubmit = allowedToSubmit == true || allowed
                         if (allowed) submittedChange = true
@@ -274,6 +306,9 @@ class CleanerRepository internal constructor(
                     // An already absent package needs no removal. A changed scope cancels submission.
                     if (allowedToSubmit == true || (allowedToSubmit == null && !outcome.success)) {
                         withContext(NonCancellable) {
+                            if (outcome.success) {
+                                settings.recordAction(key, PackageState.RESTORABLE, automatic = true)
+                            }
                             history.recordRemoval(
                                 AutoCleanupRemoval(System.currentTimeMillis(), target.packageName, user, outcome.success),
                             )

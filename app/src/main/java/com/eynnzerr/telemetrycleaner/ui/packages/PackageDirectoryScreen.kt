@@ -3,6 +3,14 @@
 package com.eynnzerr.telemetrycleaner.ui.packages
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.eynnzerr.telemetrycleaner.ui.components.CleanerModalSheet
+import com.eynnzerr.telemetrycleaner.ui.components.CleanerSheetLayout
+import com.eynnzerr.telemetrycleaner.ui.components.SheetHeader
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -39,6 +47,7 @@ internal fun PackageDirectoryScreen(
     onOpenIssues: () -> Unit,
     onBack: () -> Unit,
 ) {
+    var profile by rememberSaveable { mutableStateOf<String?>(null) }
     SecondaryListScreen(
         title = R.string.package_directory_title,
         onBack = onBack,
@@ -81,12 +90,21 @@ internal fun PackageDirectoryScreen(
             itemsIndexed(entries, key = { _, entry -> entry.packageName }) { index, entry ->
                 PackageDirectoryEntry(
                     entry = entry,
+                    onProfile = { profile = entry.packageName },
                     shape = segmentedItemShape(index, entries.size),
                 )
             }
         }
     }
 
+    profile?.let { name ->
+        CleanerModalSheet(onDismiss = { profile = null }) {
+            CleanerSheetLayout(Modifier.heightIn(max = 660.dp)) {
+                SheetHeader(R.string.profile_title) { profile = null }
+                PackageProfile(PackageDirectory.variants.getValue(name), Modifier.weight(1f, fill = false))
+            }
+        }
+    }
     if (state.addDialogOpen) {
         AddCustomPackageDialog(
             input = state.input,

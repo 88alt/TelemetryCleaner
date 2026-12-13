@@ -6,6 +6,7 @@ import com.eynnzerr.telemetrycleaner.data.ChangeOutcome
 import com.eynnzerr.telemetrycleaner.data.ChangeTarget
 import com.eynnzerr.telemetrycleaner.data.DetectedPackage
 import com.eynnzerr.telemetrycleaner.data.PackageAction
+import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.PrivilegeBackend
 import com.eynnzerr.telemetrycleaner.data.PrivilegeConnection
 import com.eynnzerr.telemetrycleaner.data.PrivilegeStatus
@@ -48,8 +49,7 @@ sealed interface CleanerPanel {
         val outcomes: List<ChangeOutcome>,
     ) : CleanerPanel {
         /**
-         * Whether this batch contains a main-space Shizuku failure where an enabled (or required
-         * for unhiding) Dhizuku enhancement channel would assist once installed and authorized.
+         * Whether a local Shizuku failure warrants guidance, even when enhancement is off for a known protected package.
          */
         internal fun needsDhizukuNotice(
             backend: PrivilegeBackend,
@@ -64,7 +64,8 @@ sealed interface CleanerPanel {
                     is ChangeFailure.SystemError,
                     ChangeFailure.OperationDenied,
                     ChangeFailure.StateUnchanged,
-                    ChangeFailure.SpaceOperationDenied -> dhizukuFallbackEnabled
+                    ChangeFailure.SpaceOperationDenied -> dhizukuFallbackEnabled ||
+                        outcome.target.packageName in PackageDirectory.protectedByRom
                     else -> false
                 }
             }

@@ -35,6 +35,8 @@ data class PackageEntry(
     val packageName: String,
     val displayName: String,
     val carriers: Set<Carrier>,
+    /** Informational records never participate in a package mutation. */
+    val detectionOnly: Boolean = false,
 )
 
 /** Matches Android package identifiers with at least two dot-separated segments. */
@@ -91,7 +93,7 @@ data class ComponentPermission(
  * @property versionCode The version used to guard a mutation against a concurrent update.
  * @property systemPath The active APK code path, including a staged system update if applicable.
  * @property users The observed installation state keyed by user ID.
- * @property hasVerifiedSystemIdentity Whether Android reports a system package with an application-range ID.
+ * @property hasVerifiedSystemIdentity Whether Android reports a system package eligible for background checks.
  * @property hasSystemCopy Whether the package flags indicate a system copy, or null if flags are unavailable.
  * @property permissions Requested permissions, or null if declarations could not be read.
  * @property scanIssues Reasons the scanner could not confirm the state, keyed by user ID.
@@ -131,7 +133,7 @@ data class DetectedPackage(
 
     /** Whether this package has at least one manual action available in [selectedUserIds] in O(spaces). */
     internal fun hasActionIn(selectedUserIds: Set<Int>): Boolean =
-        selectedUserIds.any { userId ->
+        !entry.detectionOnly && selectedUserIds.any { userId ->
             val state = users[userId]
             state == PackageState.INSTALLED ||
                 state == PackageState.RESTORABLE ||
@@ -148,7 +150,7 @@ data class DetectedPackage(
         requireVerifiedSystemIdentity: Boolean = true,
         includeDisabledForUninstall: Boolean = false,
     ): List<ChangeTarget> {
-        if (requireVerifiedSystemIdentity && !hasVerifiedSystemIdentity) return emptyList()
+        if (entry.detectionOnly || (requireVerifiedSystemIdentity && !hasVerifiedSystemIdentity)) return emptyList()
         return selectedUserIds.filter { userId ->
             val state = users[userId]
             when (action) {
@@ -181,6 +183,8 @@ data class ScanSnapshot(
     val currentUserId: Int,
     val users: List<AndroidUser>,
     val packages: List<DetectedPackage>,
+    /** Differences from the last acknowledged observations, including completed re-cleanups. */
+    val changes: List<ScanChange> = emptyList(),
 ) {
     /** Resolves actionable package and user pairs, with optional identity and uninstall-state checks. */
     internal fun targetsFor(

@@ -23,7 +23,7 @@ import kotlinx.coroutines.ensureActive
 /**
  * The state of one active package-manager record, excluding old system versions.
  *
- * @property hasVerifiedSystemIdentity Whether the record identifies a system package with an application-range ID.
+ * @property hasVerifiedSystemIdentity Whether the record identifies a system package eligible for background checks.
  * @property hasSystemCopy Whether the package flags indicate a system copy, or null if flags are unavailable.
  * @property enabledSettings The raw Android enabled settings keyed by user ID.
  */
@@ -182,7 +182,7 @@ internal class PackageCommands(
             return read(packageName, permissionManager)
         }
         val block = batchBlocks[packageName] ?: return PackageReading.Missing
-        val batchRecord = parseRecord(block)
+        val batchRecord = parseRecord(packageName, block)
         if (permissionManager == null) {
             return PackageReading.Found(batchRecord)
         }
@@ -715,7 +715,7 @@ internal class PackageCommands(
             if (start >= 0) {
                 if (issue != null) return PackageReading.Unavailable(issue)
                 val block = packages.drop(start + 1).takeWhile { !packageHeader.matches(it) }
-                val record = parseRecord(block)
+                val record = parseRecord(packageName, block)
                 val permissions = permissionManager?.let { readComponentPermissions(packageName, record, block, lines, it) }
                 return PackageReading.Found(record.copy(permissions = permissions))
             }
@@ -730,7 +730,7 @@ internal class PackageCommands(
         }
     }
 
-    private fun parseRecord(lines: List<String>): PackageRecord {
+    private fun parseRecord(packageName: String, lines: List<String>): PackageRecord {
         val fields = lines.map(String::trim)
         val flagFields = fields.filter { it.startsWith("pkgFlags=[") || it.startsWith("flags=[") }
         val flags = flagFields
@@ -777,7 +777,9 @@ internal class PackageCommands(
                 versionCode.find(it)?.groupValues?.get(1)?.toLongOrNull()
             },
             codePath = codePath,
-            hasVerifiedSystemIdentity = isSystem && appId != null && appId >= 10_000,
+            // ColorOS ships OLC under the system UID. Keep the application UID check for custom packages.
+            hasVerifiedSystemIdentity = isSystem && appId != null &&
+                (appId >= 10_000 || (appId == 1000 && packageName == "com.oplus.olc")),
             hasSystemCopy = isSystem.takeIf { flagFields.isNotEmpty() },
             enabledSettings = enabledSettings,
             hasVerifiedApk = hasVerifiedApk,

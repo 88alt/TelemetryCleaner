@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.eynnzerr.telemetrycleaner.data.AndroidUser
 import com.eynnzerr.telemetrycleaner.data.PackageDirectory
+import com.eynnzerr.telemetrycleaner.data.PackageState
+import com.eynnzerr.telemetrycleaner.data.ScanChange
 import com.eynnzerr.telemetrycleaner.data.PrivilegeBackend
 import com.eynnzerr.telemetrycleaner.data.ScanSnapshot
 import java.io.IOException
@@ -51,6 +53,8 @@ internal data class CleanerPreferences(
     val dhizukuFallbackEnabled: Boolean = false,
     val privilegeBackend: PrivilegeBackend = PrivilegeBackend.SHIZUKU,
     val customPackageNames: Set<String> = emptySet(),
+    /** Stable profile and package pairs removed interactively, even before monitoring is enabled. */
+    val removals: Set<String> = emptySet(),
 ) {
     /** Defaults to the current user only until the user explicitly picks a scope. */
     fun selectedUsers(snapshot: ScanSnapshot): Set<Int> =
@@ -92,6 +96,7 @@ internal class CleanerSettings(
                 } else {
                     PrivilegeBackend.SHIZUKU
                 },
+                removals = saved[manualRemovals].orEmpty(),
                 customPackageNames = saved[CUSTOM_PACKAGES].orEmpty() - PackageDirectory.variants.keys,
             )
         }
@@ -168,7 +173,23 @@ internal class CleanerSettings(
     suspend fun setCustomPackage(packageName: String, included: Boolean): Boolean = save {
         val names = it[CUSTOM_PACKAGES].orEmpty()
         it[CUSTOM_PACKAGES] = if (included) names + packageName else names - packageName
+        if (!included) it.forgetPackage(packageName)
     }
+
+    /** Associates a successful request with its original space and updates the comparison baseline. */
+    suspend fun recordAction(key: String, state: PackageState, automatic: Boolean) =
+        save { it.recordAction(key, state, automatic) }
+
+    /** Compares only known states and commits first observations before publishing the scan. */
+    suspend fun compare(snapshot: ScanSnapshot): ScanSnapshot {
+        var result = snapshot
+        val saved = save { result = snapshot.copy(changes = it.compareScan(snapshot)) }
+        return if (saved) result else snapshot
+    }
+
+    /** Acknowledges the rows that the user has actually seen, leaving other profiles intact. */
+    suspend fun acknowledge(changes: List<ScanChange>): Boolean =
+        save { it.acknowledgeScan(changes) }
 
     /** Saves the color palette and reports whether the write succeeded. */
     suspend fun setThemePalette(palette: ThemePalette): Boolean =
@@ -224,7 +245,7 @@ internal class CleanerSettings(
         /** Serial numbers of explicitly selected spaces. */
         val SELECTED_USER_SERIALS = stringSetPreferencesKey("selected_user_serials")
 
-        /** User-added package names, stored independently from the built-in automatic cleanup list. */
+        /** User-added package names available for manual operations. */
         val CUSTOM_PACKAGES = stringSetPreferencesKey("custom_packages")
 
         /** The name of the selected color palette. */

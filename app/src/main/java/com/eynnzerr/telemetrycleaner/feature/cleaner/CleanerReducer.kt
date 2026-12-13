@@ -230,6 +230,7 @@ internal object CleanerReducer {
         val managedNames = PackageDirectory.variants.keys + message.preferences.customPackageNames
         val snapshot = message.snapshot.copy(
             packages = message.snapshot.packages.filter { it.entry.packageName in managedNames },
+            changes = message.snapshot.changes.filter { it.entry.packageName in managedNames },
         )
         val panel = state.panel
         val updated = state.copy(
@@ -259,7 +260,10 @@ internal object CleanerReducer {
         return CleanerTransition(
             state.copy(
                 snapshot = state.snapshot?.let { snapshot ->
-                    snapshot.copy(packages = snapshot.packages.filterNot { it.entry.packageName == packageName })
+                    snapshot.copy(
+                        packages = snapshot.packages.filterNot { it.entry.packageName == packageName },
+                        changes = snapshot.changes.filterNot { it.entry.packageName == packageName },
+                    )
                 },
                 selectedPackageNames = state.selectedPackageNames - packageName,
                 panel = state.panel.takeUnless { panelReferencesPackage },

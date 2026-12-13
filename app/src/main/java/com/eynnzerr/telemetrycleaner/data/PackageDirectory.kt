@@ -1,7 +1,7 @@
 package com.eynnzerr.telemetrycleaner.data
 
 /** Firmware families represented by the bundled package directory. */
-internal enum class PackageFamily { CROSS_VENDOR, COLOR_OS, XIAOMI, VIVO, HUAWEI, HONOR, FLYME, NUBIA }
+internal enum class PackageFamily { CROSS_VENDOR, COLOR_OS, XIAOMI, VIVO, HUAWEI, HONOR, FLYME, NUBIA, MOTOROLA }
 
 /**
  * Exact component identities for scans. A carrier component may serve multiple carriers.
@@ -17,6 +17,7 @@ internal object PackageDirectory {
             PackageEntry("com.oppo.ctautoregist", "CTAutoRegist", setOf(Carrier.TELECOM)),
             PackageEntry("com.coloros.regservice", "RegService", setOf(Carrier.MOBILE)),
             PackageEntry("com.oplus.olc", "OLC", emptySet()),
+            PackageEntry("com.oplus.uxdesign", "UXDesign", emptySet(), detectionOnly = true),
         ),
         PackageFamily.XIAOMI to listOf(
             PackageEntry("com.xiaomi.registration", "AutoRegistration", setOf(Carrier.TELECOM)),
@@ -41,6 +42,9 @@ internal object PackageDirectory {
         PackageFamily.FLYME to listOf(
             PackageEntry("com.meizu.regservice", "RegService", setOf(Carrier.MOBILE)),
         ),
+        PackageFamily.MOTOROLA to listOf(
+            PackageEntry("com.motorola.regservice", "RegService", emptySet(), detectionOnly = true),
+        ),
         PackageFamily.NUBIA to listOf(
             PackageEntry("cn.nubia.register", "RegisterApplication", setOf(Carrier.TELECOM)),
         ),
@@ -49,11 +53,6 @@ internal object PackageDirectory {
     /** Indexes every directory entry by the exact package name used for scanning. */
     val variants = groups.values.flatten().associateBy(PackageEntry::packageName)
 
-    /** Packages eligible for automatic cleanup after the on-device system package checks. */
-    val autoCleanupNames = setOf(
-        "com.mobiletools.systemhelper",
-        "com.oppo.ctautoregist",
-        "com.coloros.regservice",
-        "com.miui.dmregservice",
-    )
+    /** Components whose shell restrictions warrant setup advice before a manual action. */
+    val protectedByRom = setOf("com.oplus.olc", "com.vivo.devicereg")
 }
