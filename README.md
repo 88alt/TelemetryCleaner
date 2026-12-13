@@ -26,7 +26,7 @@ WiSec 2023 的流量测量还在部分国行样机上观察到运营商组件上
 
 ## 本项目原理
 
-Android 10 及以上设备可安装本项目。默认使用 Shizuku，已获取 Root 的设备可在首页选择「使用 Root」，也可在设置里切换权限来源。扫描后可选择空间、查看组件权限或批量操作。
+Android 9（API 28）及以上设备可安装本项目。默认使用 Shizuku，已获取 Root 的设备可在首页选择「使用 Root」，也可在设置里切换权限来源。扫描后可选择空间、查看组件权限或批量操作。
 
 - **Shizuku**（[仓库](https://github.com/RikkaApps/Shizuku) · [下载最新 Release](https://github.com/RikkaApps/Shizuku/releases/latest)）· 按 [Shizuku 启动指南](https://shizuku.rikka.app/guide/setup/)通过 ADB 或无线调试启动服务，再回到 App 授权。Android 11 及以上支持无线调试启动。
 - **Dhizuku 增强（可选，配合 Shizuku 使用）**（[仓库](https://github.com/iamr0s/Dhizuku) · [下载最新 Release](https://github.com/iamr0s/Dhizuku/releases/latest)）· 若已安装并激活 Dhizuku（设备所有者 / Device Owner），可在设置页的「权限来源」中开启「Dhizuku 增强」。当 Shizuku（UID 2000）被 ROM 拦截时，主空间（用户 0）将自动回落到 Dhizuku 代理的 `PackageInstaller` / `DevicePolicyManager` 接口继续尝试。 [Dhizuku 桥接实现](app/src/main/java/com/eynnzerr/telemetrycleaner/data/packagemanager/DhizukuBridge.kt)
