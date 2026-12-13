@@ -322,18 +322,18 @@
     <string name="purpose_olc">Collects diagnostic logs. The ColorOS version uploads crash logs and includes a list of apps in the file metadata.</string>
     <string name="purpose_xm_cta">Registers the device with China Telecom. The Xiaomi version sends device details online and by SMS and repeats registration when the SIM changes.</string>
     <string name="purpose_xm_dm">Manages devices for China Mobile. On Xiaomi 15, server settings control reporting of phone numbers, device and SIM IDs, app lists, launches, foreground time and traffic.</string>
-    <string name="purpose_onetrack">Tracks usage of Xiaomi Security. The exact fields sent have not been verified.</string>
-    <string name="purpose_misight">Monitors Xiaomi system health for diagnostics. The personal data in diagnostic logs has not been verified.</string>
+    <string name="purpose_onetrack">Tracks usage of Xiaomi Security.</string>
+    <string name="purpose_misight">Monitors Xiaomi system health for diagnostics.</string>
     <string name="purpose_analytics">Measures app usage. Captured traffic shows this service sending Xiaomi a history of app windows viewed, when they opened and for how long.</string>
     <string name="purpose_vivo">Manages China Mobile devices and handles China Telecom registration. The local database records installed apps and usage time. The code also reads device IDs, cell sites and Wi-Fi information.</string>
     <string name="purpose_hw_ue">Checks devices for China Telecom and China Unicom. Reports both slots’ IMEIs, IMSIs, ICCIDs, the network adapter address and cell IDs.</string>
     <string name="purpose_hw_sms">Registers with China Telecom by SMS. The message includes model, software version, MEID and IMEI. IMS registration also sends IMSI.</string>
     <string name="purpose_hw_dm">Manages devices for China Mobile. Reads phone numbers, device and SIM IDs, cell and Wi-Fi data. Reports device details and installed apps to the carrier.</string>
     <string name="purpose_honor_ue">Checks devices for China Telecom and China Unicom. Compares SIM numbers and software versions, samples signal strength and reports VoLTE status.</string>
-    <string name="purpose_honor_sms">Sends China Telecom a registration SMS at startup, on SIM changes or when IMS status changes. The personal data in the message has not been verified.</string>
+    <string name="purpose_honor_sms">Sends China Telecom a registration SMS at startup, on SIM changes or when IMS status changes.</string>
     <string name="purpose_honor_dm">Manages devices for China Mobile. Monitors SIM, 5G and VoLTE changes, collects network details and reports device status to the carrier.</string>
-    <string name="purpose_flyme">Registers Flyme devices with China Mobile. The personal data read and sent during registration has not been verified.</string>
-    <string name="purpose_moto">Registers Motorola and Lenovo devices. The app contains China Mobile and China Telecom registration addresses. The data sent has not been verified.</string>
-    <string name="purpose_nubia">Handles China Telecom registration on the original REDMAGIC phone. The personal data read and sent during registration has not been verified.</string>
+    <string name="purpose_flyme">Registers Flyme devices with China Mobile.</string>
+    <string name="purpose_moto">Registers Motorola and Lenovo devices. The app contains China Mobile and China Telecom registration addresses.</string>
+    <string name="purpose_nubia">Handles China Telecom registration on the original REDMAGIC phone.</string>
 
 </resources>

@@ -316,18 +316,18 @@
     <string name="purpose_olc">收集系统故障日志。ColorOS 版会打包上传崩溃日志，上传文件的描述信息中包含应用列表。</string>
     <string name="purpose_xm_cta">为中国电信自动注册终端。小米版通过网络和短信向电信发送设备信息，换卡时会重新注册。</string>
     <string name="purpose_xm_dm">中国移动的终端管理服务。小米 15 版按下发配置上报手机号、设备与 SIM 卡标识、应用列表、启动次数、前台时长和流量。</string>
-    <string name="purpose_onetrack">统计小米安全中心的使用行为。尚未核实具体上报字段。</string>
-    <string name="purpose_misight">监测小米系统的运行质量，用于故障诊断。尚未核实诊断日志中的个人数据。</string>
+    <string name="purpose_onetrack">统计小米安全中心的使用行为。</string>
+    <string name="purpose_misight">监测小米系统的运行质量，用于故障诊断。</string>
     <string name="purpose_analytics">统计应用使用情况。小米设备的抓包记录显示，该服务会向小米上报用户打开的应用窗口、打开时间和停留时长。</string>
     <string name="purpose_vivo">负责中国移动终端管理和中国电信自注册。实机数据库记录了应用列表和使用时长，采集代码还会读取设备标识、基站和 Wi-Fi 信息。</string>
     <string name="purpose_hw_ue">为中国电信和联通核查终端信息。上报内容包括双卡 IMEI、IMSI、ICCID、网卡地址和基站编号。</string>
     <string name="purpose_hw_sms">通过短信向中国电信注册。短信包含机型、软件版本、MEID 和 IMEI，使用 IMS 注册时还会发送 IMSI。</string>
     <string name="purpose_hw_dm">中国移动的终端管理服务。读取手机号、设备与 SIM 卡标识、基站和 Wi-Fi 信息，向移动上报终端信息和应用列表。</string>
     <string name="purpose_honor_ue">为中国电信和联通核查终端信息。比对 SIM 卡号和软件版本，定期采集手机信号并上报 VoLTE 状态。</string>
-    <string name="purpose_honor_sms">开机、换卡或 IMS 状态改变时向中国电信发送注册短信。短信中的具体个人数据尚未核实。</string>
+    <string name="purpose_honor_sms">开机、换卡或 IMS 状态改变时向中国电信发送注册短信。</string>
     <string name="purpose_honor_dm">中国移动的终端管理服务。监听 SIM 卡、5G 和 VoLTE 状态变化，采集网络信息并向移动上报终端状态。</string>
-    <string name="purpose_flyme">Flyme 的中国移动终端注册服务。尚未核实注册时读取和发送的个人数据。</string>
-    <string name="purpose_moto">摩托罗拉和联想的终端注册服务。安装包包含中国移动和电信的注册地址，具体上报字段尚未核实。</string>
-    <string name="purpose_nubia">为初代红魔手机办理中国电信终端注册。尚未核实注册时读取和发送的个人数据。</string>
+    <string name="purpose_flyme">Flyme 的中国移动终端注册服务。</string>
+    <string name="purpose_moto">摩托罗拉和联想的终端注册服务。安装包包含中国移动和电信的注册地址。</string>
+    <string name="purpose_nubia">为初代红魔手机办理中国电信终端注册。</string>
 
 </resources>
