@@ -50,7 +50,6 @@ internal fun CleanupSettings(
         AutoCleanupSettings(
             enabled = enabled,
             status = status,
-            intervalMinutes = intervalMinutes,
             index = 0,
             count = 3,
             onEnabledChange = onEnabledChange,
@@ -100,7 +99,6 @@ private fun ExpressiveSwitch(checked: Boolean, enabled: Boolean) {
 private fun AutoCleanupSettings(
     enabled: Boolean?,
     status: AutoCleanupStatus,
-    intervalMinutes: Int,
     index: Int,
     count: Int,
     onEnabledChange: (Boolean) -> Unit,
@@ -130,7 +128,7 @@ private fun AutoCleanupSettings(
         supportingContent = {
             val failed = status == AutoCleanupStatus.CHECK_FAILED || status == AutoCleanupStatus.START_FAILED
             val subtitle = if (status == AutoCleanupStatus.OFF) {
-                stringResource(R.string.settings_auto_cleanup_description, cleanupIntervalLabel(intervalMinutes))
+                stringResource(R.string.settings_auto_cleanup_description)
             } else {
                 stringResource(status.label())
             }
@@ -143,7 +141,6 @@ private fun AutoCleanupSettings(
     )
     if (showEnableConfirmation && enabled == false) {
         AutoCleanupEnableDialog(
-            intervalMinutes = intervalMinutes,
             onConfirm = {
                 showEnableConfirmation = false
                 onEnabledChange(true)
@@ -237,11 +234,11 @@ private fun cleanupIntervalLabel(intervalMinutes: Int): String =
 
 /** Asks for consent before enabling automatic removal in the selected spaces. */
 @Composable
-private fun AutoCleanupEnableDialog(intervalMinutes: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun AutoCleanupEnableDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.auto_cleanup_enable_title)) },
-        text = { Text(stringResource(R.string.auto_cleanup_enable_message, cleanupIntervalLabel(intervalMinutes))) },
+        text = { Text(stringResource(R.string.auto_cleanup_enable_message)) },
         confirmButton = {
             TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.auto_cleanup_enable_confirm))
@@ -261,7 +258,7 @@ private fun AutoCleanupEnableDialog(intervalMinutes: Int, onConfirm: () -> Unit,
 @Composable
 private fun AutoCleanupEnableDialogPreview() {
     TelemetryCleanerTheme(dynamicColor = false) {
-        AutoCleanupEnableDialog(intervalMinutes = 30, onConfirm = {}, onDismiss = {})
+        AutoCleanupEnableDialog(onConfirm = {}, onDismiss = {})
     }
 }
 

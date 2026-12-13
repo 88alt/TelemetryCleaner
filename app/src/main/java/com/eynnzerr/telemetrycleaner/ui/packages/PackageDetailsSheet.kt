@@ -7,7 +7,6 @@ import android.os.Build
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -135,8 +134,7 @@ private fun DetailPages(
     showPermissionsInitially: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val hasProfile = result.entry.hasProfile()
-    val pager = rememberPagerState(initialPage = if (showPermissionsInitially) 1 else 0, pageCount = { if (hasProfile) 3 else 2 })
+    val pager = rememberPagerState(initialPage = if (showPermissionsInitially) 1 else 0, pageCount = { 2 })
     val scope = rememberCoroutineScope()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
@@ -150,7 +148,6 @@ private fun DetailPages(
                 onCheckedChange = { if (it) scope.launch { pager.animateScrollToPage(0) } },
                 modifier = Modifier.weight(1f),
                 shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                contentPadding = PaddingValues(horizontal = 4.dp),
             ) {
                 Text(stringResource(R.string.details_overview_tab), maxLines = 1)
             }
@@ -158,19 +155,9 @@ private fun DetailPages(
                 checked = pager.currentPage == 1,
                 onCheckedChange = { if (it) scope.launch { pager.animateScrollToPage(1) } },
                 modifier = Modifier.weight(1f),
-                shapes = if (hasProfile) ButtonGroupDefaults.connectedMiddleButtonShapes()
-                else ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                contentPadding = PaddingValues(horizontal = 4.dp),
+                shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
             ) {
                 Text(stringResource(R.string.details_permissions_tab), maxLines = 1)
-            }
-            if (hasProfile) {
-                TonalToggleButton(
-                    checked = pager.currentPage == 2,
-                    onCheckedChange = { if (it) scope.launch { pager.animateScrollToPage(2) } },
-                    modifier = Modifier.weight(1f),
-                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                ) { Text(stringResource(R.string.profile_tab), maxLines = 1) }
             }
         }
         HorizontalPager(
@@ -190,10 +177,8 @@ private fun DetailPages(
                 ) {
                     DetailFields(result, snapshot.users)
                 }
-            } else if (page == 1) {
-                PackagePermissionsPage(result, snapshot.users, snapshot.currentUserId)
             } else {
-                PackageProfile(result.entry, Modifier.fillMaxSize().padding(horizontal = 24.dp))
+                PackagePermissionsPage(result, snapshot.users, snapshot.currentUserId)
             }
         }
     }
@@ -206,7 +191,9 @@ private fun DetailFields(result: DetectedPackage, users: List<AndroidUser>) {
     val scope = rememberCoroutineScope()
     val copyLabel = stringResource(R.string.copy_package_name)
 
+    val purpose = result.entry.purpose?.let { stringResource(it) }
     val metadataRows = buildList<Pair<Int, String>> {
+        purpose?.let { add(R.string.details_purpose to it) }
         result.versionName?.let { add(R.string.details_version to it) }
         result.systemPath?.let { add(R.string.details_system_path to it) }
     }

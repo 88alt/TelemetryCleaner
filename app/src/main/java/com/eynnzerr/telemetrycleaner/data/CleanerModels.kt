@@ -1,5 +1,7 @@
 package com.eynnzerr.telemetrycleaner.data
 
+import androidx.annotation.StringRes
+
 /** The user's choice of how to authorize package operations. */
 enum class PrivilegeBackend { SHIZUKU, ROOT }
 
@@ -30,13 +32,13 @@ enum class Carrier { UNICOM, TELECOM, MOBILE }
  * @property packageName The Android package name used for exact lookup.
  * @property displayName The known component name or the device's application label when available.
  * @property carriers The associated carriers, if known and applicable.
+ * @property purpose Localized purpose and observed data use, if documented for this package.
  */
 data class PackageEntry(
     val packageName: String,
     val displayName: String,
     val carriers: Set<Carrier>,
-    /** Informational records never participate in a package mutation. */
-    val detectionOnly: Boolean = false,
+    @param:StringRes val purpose: Int? = null,
 )
 
 /** Matches Android package identifiers with at least two dot-separated segments. */
@@ -133,7 +135,7 @@ data class DetectedPackage(
 
     /** Whether this package has at least one manual action available in [selectedUserIds] in O(spaces). */
     internal fun hasActionIn(selectedUserIds: Set<Int>): Boolean =
-        !entry.detectionOnly && selectedUserIds.any { userId ->
+        selectedUserIds.any { userId ->
             val state = users[userId]
             state == PackageState.INSTALLED ||
                 state == PackageState.RESTORABLE ||
@@ -150,7 +152,7 @@ data class DetectedPackage(
         requireVerifiedSystemIdentity: Boolean = true,
         includeDisabledForUninstall: Boolean = false,
     ): List<ChangeTarget> {
-        if (entry.detectionOnly || (requireVerifiedSystemIdentity && !hasVerifiedSystemIdentity)) return emptyList()
+        if (requireVerifiedSystemIdentity && !hasVerifiedSystemIdentity) return emptyList()
         return selectedUserIds.filter { userId ->
             val state = users[userId]
             when (action) {
@@ -183,8 +185,6 @@ data class ScanSnapshot(
     val currentUserId: Int,
     val users: List<AndroidUser>,
     val packages: List<DetectedPackage>,
-    /** Differences from the last acknowledged observations, including completed re-cleanups. */
-    val changes: List<ScanChange> = emptyList(),
 ) {
     /** Resolves actionable package and user pairs, with optional identity and uninstall-state checks. */
     internal fun targetsFor(

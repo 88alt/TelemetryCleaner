@@ -146,7 +146,6 @@ class MainActivity : ComponentActivity() {
                                     cleanerViewModel.dispatch(CleanerIntent.DismissPanel)
                                     navigateIfAt(Destination.Cleaner, Destination.Guide(dhizuku))
                                 },
-                                onAcknowledge = cleanerViewModel::acknowledgeChanges,
                                 onOpenSettings = { navigateIfAt(Destination.Cleaner, Destination.Settings) },
                                 customPackageNames = currentSettings.customPackageNames,
                                 onRemoveCustomPackage = cleanerViewModel::removeCustomPackage,

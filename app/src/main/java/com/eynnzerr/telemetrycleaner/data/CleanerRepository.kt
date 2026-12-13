@@ -142,7 +142,7 @@ class CleanerRepository internal constructor(
     suspend fun scan(): ScanSnapshot = sessionManager.withPackageCommands { commands, _ ->
         val manager = appContext.packageManager
         val customEntries = settings.readPreferences().customPackageNames.sorted().map(::customEntry)
-        settings.compare(scanPackages(commands, PackageDirectory.variants.values + customEntries, manager))
+        scanPackages(commands, PackageDirectory.variants.values + customEntries, manager)
     }
 
     /** Verifies whether an exact package name exists in an actionable state on the device. */
@@ -195,9 +195,7 @@ class CleanerRepository internal constructor(
                 val managedNames = PackageDirectory.variants.keys + preferences.customPackageNames
                 targets.distinct().map { target ->
                     currentCoroutineContext().ensureActive()
-                    if (target.packageName !in managedNames ||
-                        PackageDirectory.variants[target.packageName]?.detectionOnly == true
-                    ) {
+                    if (target.packageName !in managedNames) {
                         return@map ChangeOutcome(target, false, ChangeFailure.NotManaged)
                     }
                     if (action != PackageAction.RESTORE && target.packageName in CriticalSystemPackages.names) {
@@ -221,13 +219,8 @@ class CleanerRepository internal constructor(
                     )
                     // An already absent package can return success without submitting a removal.
                     if (outcome.success && serial != null && (submitted || action != PackageAction.UNINSTALL)) {
-                        val state = when (action) {
-                            PackageAction.UNINSTALL -> PackageState.RESTORABLE
-                            PackageAction.RESTORE -> PackageState.INSTALLED
-                            PackageAction.DISABLE -> if (outcome.hiddenInstead) PackageState.HIDDEN else PackageState.DISABLED
-                        }
                         withContext(NonCancellable) {
-                            settings.recordAction(removalKey(serial, target.packageName), state, automatic = false)
+                            settings.setManuallyRemoved(removalKey(serial, target.packageName), action == PackageAction.UNINSTALL)
                         }
                     }
                     val denialLog = outcome.denialLog
@@ -256,9 +249,8 @@ class CleanerRepository internal constructor(
             }
             val entries = initialPreferences.removals.map { it.substringAfter(':') }.distinct().mapNotNull { name ->
                 if (name in CriticalSystemPackages.names) return@mapNotNull null
-                val entry = PackageDirectory.variants[name]
+                PackageDirectory.variants[name]
                     ?: name.takeIf { it in initialPreferences.customPackageNames }?.let { customEntry(it) }
-                entry?.takeUnless { it.detectionOnly }
             }
             if (entries.isEmpty()) return@withPackageCommands AutoCleanupResult(true, emptyList())
             val snapshot = scanPackages(commands, entries)
@@ -306,9 +298,6 @@ class CleanerRepository internal constructor(
                     // An already absent package needs no removal. A changed scope cancels submission.
                     if (allowedToSubmit == true || (allowedToSubmit == null && !outcome.success)) {
                         withContext(NonCancellable) {
-                            if (outcome.success) {
-                                settings.recordAction(key, PackageState.RESTORABLE, automatic = true)
-                            }
                             history.recordRemoval(
                                 AutoCleanupRemoval(System.currentTimeMillis(), target.packageName, user, outcome.success),
                             )

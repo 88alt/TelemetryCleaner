@@ -9,7 +9,6 @@ import com.eynnzerr.telemetrycleaner.data.PackageAction
 import com.eynnzerr.telemetrycleaner.data.PackageScanIssue
 import com.eynnzerr.telemetrycleaner.data.PrivilegeBackend
 import com.eynnzerr.telemetrycleaner.data.PrivilegeStatus
-import com.eynnzerr.telemetrycleaner.data.ScanChange
 import com.eynnzerr.telemetrycleaner.data.packagemanager.UserListScanException
 import com.eynnzerr.telemetrycleaner.data.preferences.CleanerSettings
 import kotlinx.coroutines.Job
@@ -130,14 +129,6 @@ internal class CleanerViewModel(
             false
         }
         messages.send(CleanerMessage.BackendSelectionFinished(saved, repository.connection.value))
-    }
-
-    /** Advances the baseline for the visible rows without dismissing other spaces. */
-    fun acknowledgeChanges(changes: List<ScanChange>) {
-        viewModelScope.launch {
-            if (settings.acknowledge(changes)) dispatch(CleanerIntent.Refresh)
-            else eventChannel.send(CleanerUiEvent.SaveFailed)
-        }
     }
 
     /** Reads package states without blocking the message loop. */

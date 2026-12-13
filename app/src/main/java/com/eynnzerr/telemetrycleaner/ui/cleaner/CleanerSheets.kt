@@ -50,7 +50,6 @@ import com.eynnzerr.telemetrycleaner.R
 import com.eynnzerr.telemetrycleaner.data.ChangeTarget
 import com.eynnzerr.telemetrycleaner.data.DhizukuStatus
 import com.eynnzerr.telemetrycleaner.data.PackageAction
-import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.PrivilegeBackend
 import com.eynnzerr.telemetrycleaner.data.ScanSnapshot
 import com.eynnzerr.telemetrycleaner.feature.cleaner.CleanerIntent
@@ -214,15 +213,7 @@ internal fun CleanerSheetContent(
             }
             val showDhizukuNotice = dhizukuNoticeEligible &&
                 (dhizukuStatus != DhizukuStatus.READY || sawUnreadyDhizuku)
-            val blocked = panel.outcomes.filter { !it.success && it.target.packageName in PackageDirectory.protectedByRom }
-            if (blocked.isNotEmpty() && state.connection.backend == PrivilegeBackend.SHIZUKU &&
-                panel.action != PackageAction.RESTORE
-            ) {
-                ProtectedNotice(
-                    blocked.map { it.target }, snapshot?.currentUserId, panel.action,
-                    dhizukuFallbackEnabled, dhizukuStatus, failed = true, onOpen = onOpenGuide,
-                )
-            } else if (showDhizukuNotice) {
+            if (showDhizukuNotice) {
                 DhizukuResultsNoticeCard(
                     status = dhizukuStatus,
                     onRequestPermission = onRequestDhizukuPermission,

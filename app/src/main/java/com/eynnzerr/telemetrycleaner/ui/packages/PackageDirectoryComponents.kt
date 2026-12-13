@@ -4,7 +4,6 @@ package com.eynnzerr.telemetrycleaner.ui.packages
 
 import android.text.Annotation
 import android.text.Spanned
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -60,11 +59,6 @@ import com.eynnzerr.telemetrycleaner.ui.components.segmentedContainerColor
 /** Links the annotated word in the translated feedback prompt to GitHub Issues. */
 @Composable
 internal fun PackageDirectoryFeedback(onOpenIssues: () -> Unit) {
-    Text(
-        stringResource(R.string.profile_directory_hint),
-        modifier = Modifier.padding(4.dp),
-        style = MaterialTheme.typography.bodyMedium,
-    )
     val feedback = LocalResources.current.getText(R.string.package_directory_feedback)
     val linkStyle = TextLinkStyles(
         style = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline),
@@ -94,13 +88,11 @@ internal fun PackageDirectoryFeedback(onOpenIssues: () -> Unit) {
 @Composable
 internal fun PackageDirectoryEntry(
     entry: PackageEntry,
-    onProfile: () -> Unit,
     shape: Shape = MaterialTheme.shapes.large,
 ) {
-    PackageInfoCard(modifier = Modifier.clickable(onClick = onProfile), shape = shape) {
+    PackageInfoCard(shape = shape) {
         Text(entry.displayName, style = MaterialTheme.typography.titleMediumEmphasized)
         PackageNameText(entry.packageName)
-        if (entry.detectionOnly) StatusBadge(stringResource(R.string.detect_only), StatusTone.NEUTRAL)
         if (entry.carriers.isNotEmpty()) {
             FlowRow(
                 modifier = Modifier.padding(top = 2.dp),

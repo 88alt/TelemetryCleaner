@@ -29,39 +29,33 @@ internal fun ProtectedNotice(
     action: PackageAction,
     enhanced: Boolean,
     status: DhizukuStatus,
-    failed: Boolean = false,
     onOpen: () -> Unit,
 ) {
     val restricted = targets.filter { it.packageName in PackageDirectory.protectedByRom }
     if (restricted.isEmpty() || action == PackageAction.RESTORE) return
     val main = restricted.any { it.userId == currentUser }
     val clone = restricted.any { it.userId != currentUser }
-    val freezeOlc = action == PackageAction.DISABLE && restricted.any { it.packageName == "com.oplus.olc" }
+    val freeze = action == PackageAction.DISABLE
     val ready = enhanced && status == DhizukuStatus.READY
-    val explanation = when {
-        freezeOlc -> R.string.guide_olc_freeze
-        !main -> null
-        ready && failed -> R.string.guide_fail_ready
-        ready -> R.string.guide_active
-        !enhanced && status != DhizukuStatus.MISSING -> R.string.guide_off
-        !enhanced -> R.string.guide_rom
-        status == DhizukuStatus.PERMISSION_REQUIRED -> R.string.dhizuku_status_permission_required
-        status == DhizukuStatus.INACTIVE -> R.string.dhizuku_status_inactive
-        status == DhizukuStatus.ERROR -> R.string.dhizuku_status_error
-        else -> R.string.dhizuku_results_missing_message
-    }
     PackageInfoCard(Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
         val names = restricted.map { PackageDirectory.variants.getValue(it.packageName).displayName }.distinct()
         Text(
             stringResource(R.string.guide_protected) + " · " + names.joinToString(" / "),
             style = MaterialTheme.typography.titleSmall,
         )
-        if (explanation != null) Text(stringResource(explanation), style = MaterialTheme.typography.bodyMedium)
-        if (clone) Text(stringResource(R.string.guide_other_space), style = MaterialTheme.typography.bodyMedium)
-        if (!ready || failed || clone || freezeOlc) {
-            TextButton(onClick = onOpen) {
-                Text(stringResource(if (main && !ready && !freezeOlc) R.string.guide_open_d else R.string.guide_title))
-            }
+        if (freeze) {
+            Text(stringResource(R.string.guide_no_freeze), style = MaterialTheme.typography.bodyMedium)
+            return@PackageInfoCard
+        }
+        if (main) {
+            val message = if (ready) R.string.guide_active else R.string.guide_rom
+            Text(stringResource(message), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (clone) {
+            Text(stringResource(R.string.guide_clone_body), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (main && !ready) {
+            TextButton(onClick = onOpen) { Text(stringResource(R.string.guide_open_d)) }
         }
     }
 }

@@ -6,7 +6,6 @@ import com.eynnzerr.telemetrycleaner.data.ChangeOutcome
 import com.eynnzerr.telemetrycleaner.data.ChangeTarget
 import com.eynnzerr.telemetrycleaner.data.DetectedPackage
 import com.eynnzerr.telemetrycleaner.data.PackageAction
-import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.PrivilegeBackend
 import com.eynnzerr.telemetrycleaner.data.PrivilegeConnection
 import com.eynnzerr.telemetrycleaner.data.PrivilegeStatus
@@ -49,14 +48,15 @@ sealed interface CleanerPanel {
         val outcomes: List<ChangeOutcome>,
     ) : CleanerPanel {
         /**
-         * Whether a local Shizuku failure warrants guidance, even when enhancement is off for a known protected package.
+         * Whether this batch contains a main-space Shizuku failure where an enabled (or required
+         * for unhiding) Dhizuku enhancement channel would assist once installed and authorized.
          */
         internal fun needsDhizukuNotice(
             backend: PrivilegeBackend,
             currentUserId: Int?,
             dhizukuFallbackEnabled: Boolean,
         ): Boolean {
-            if (backend != PrivilegeBackend.SHIZUKU || currentUserId == null) return false
+            if (backend != PrivilegeBackend.SHIZUKU || currentUserId == null || action == PackageAction.DISABLE) return false
             return outcomes.any { outcome ->
                 if (outcome.success || outcome.target.userId != currentUserId) return@any false
                 when (outcome.failure) {
@@ -64,8 +64,7 @@ sealed interface CleanerPanel {
                     is ChangeFailure.SystemError,
                     ChangeFailure.OperationDenied,
                     ChangeFailure.StateUnchanged,
-                    ChangeFailure.SpaceOperationDenied -> dhizukuFallbackEnabled ||
-                        outcome.target.packageName in PackageDirectory.protectedByRom
+                    ChangeFailure.SpaceOperationDenied -> dhizukuFallbackEnabled
                     else -> false
                 }
             }
