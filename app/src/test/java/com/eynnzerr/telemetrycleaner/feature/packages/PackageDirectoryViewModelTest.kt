@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import com.eynnzerr.telemetrycleaner.data.CustomPackageChange
+import com.eynnzerr.telemetrycleaner.data.CustomPackagePreview
 import com.eynnzerr.telemetrycleaner.data.PackageEntry
 import com.eynnzerr.telemetrycleaner.data.PrivilegeBackend
 import com.eynnzerr.telemetrycleaner.data.PrivilegeConnection
@@ -101,7 +102,7 @@ class PackageDirectoryViewModelTest {
 
         val viewModel = PackageDirectoryViewModel(
             connectionFlow = connection,
-            lookupPackage = { pkg -> PackageEntry(pkg, pkg, emptySet()) },
+            lookupPackage = { pkg -> CustomPackagePreview(PackageEntry(pkg, pkg, emptySet()), null) },
             setCustomPackage = { pkg, included ->
                 commitCustomPackageChange(
                     mutex = mutex,
@@ -120,9 +121,16 @@ class PackageDirectoryViewModelTest {
 
         val stateCollector = launch { viewModel.state.collect {} }
 
-        // Start adding package A and pause inside the NonCancellable persistence step.
+        // A lookup alone must leave the directory unchanged.
         viewModel.openAddDialog()
         viewModel.onInputChange("com.example.pkg_a")
+        viewModel.checkPackage()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.status is AddCustomPackageStatus.Found)
+        assertTrue(viewModel.state.value.addDialogOpen)
+        assertFalse(persistStarted.isCompleted)
+
+        // Confirm package A and pause inside the NonCancellable persistence step.
         viewModel.submitAdd()
         advanceUntilIdle()
         assertTrue(persistStarted.isCompleted)

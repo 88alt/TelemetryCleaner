@@ -233,6 +233,7 @@ class MainActivity : ComponentActivity() {
                                 onOpenAddDialog = directoryViewModel::openAddDialog,
                                 onDismissAddDialog = directoryViewModel::dismissAddDialog,
                                 onInputChange = directoryViewModel::onInputChange,
+                                onCheckPackage = directoryViewModel::checkPackage,
                                 onSubmitAdd = directoryViewModel::submitAdd,
                                 onRemoveCustomPackage = directoryViewModel::removeCustomPackage,
                                 onOpenIssues = { openLink("$GITHUB_PROJECT_URL/issues") },

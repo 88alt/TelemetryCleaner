@@ -3,11 +3,13 @@ package com.eynnzerr.telemetrycleaner.data
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import androidx.annotation.MainThread
+import androidx.core.graphics.drawable.toBitmap
 import com.eynnzerr.telemetrycleaner.BuildConfig
 import com.eynnzerr.telemetrycleaner.data.packagemanager.DhizukuBridge
 import com.eynnzerr.telemetrycleaner.data.packagemanager.PackageCommands
@@ -20,6 +22,8 @@ import com.eynnzerr.telemetrycleaner.data.preferences.AutoCleanupHistoryStore
 import com.eynnzerr.telemetrycleaner.data.preferences.AutoCleanupRemoval
 import com.eynnzerr.telemetrycleaner.data.preferences.CleanerSettings
 import com.eynnzerr.telemetrycleaner.data.preferences.removalKey
+import java.io.File
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
@@ -32,6 +36,14 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+/**
+ * Identity shown before the user adds a verified package to the directory.
+ *
+ * @property entry Exact package name and the application label for this device.
+ * @property icon Application icon for the dialog, or null when its resources are inaccessible.
+ */
+internal data class CustomPackagePreview(val entry: PackageEntry, val icon: Bitmap?)
 
 /**
  * Results of one background check against a fresh package-manager snapshot.
@@ -145,15 +157,21 @@ class CleanerRepository internal constructor(
         scanPackages(commands, PackageDirectory.variants.values + customEntries, manager)
     }
 
-    /** Verifies whether an exact package name exists in an actionable state on the device. */
-    internal suspend fun lookupPackage(packageName: String): PackageEntry? = sessionManager.withPackageCommands { commands, _ ->
-        require(isExactPackageName(packageName))
-        when (commands.read(packageName).toLookupResult()) {
-            is PackageLookupResult.Found -> PackageDirectory.variants[packageName] ?: customEntry(packageName)
-            PackageLookupResult.Missing -> null
-            PackageLookupResult.Unavailable -> error("Could not verify $packageName")
+    /** Checks the exact package and loads its preview only for the interactive add dialog. */
+    internal suspend fun lookupPackage(packageName: String): CustomPackagePreview? =
+        sessionManager.withPackageCommands { commands, _ ->
+            require(isExactPackageName(packageName))
+            when (val result = commands.read(packageName).toLookupResult()) {
+                is PackageLookupResult.Found -> {
+                    val info = applicationInfo(packageName) ?: archiveInfo(packageName, result.record.codePath)
+                    val size = (48 * appContext.resources.displayMetrics.density).roundToInt()
+                    val icon = info?.loadIcon(appContext.packageManager)?.toBitmap(size, size)
+                    CustomPackagePreview(customEntry(packageName, info), icon)
+                }
+                PackageLookupResult.Missing -> null
+                PackageLookupResult.Unavailable -> error("Could not verify $packageName")
+            }
         }
-    }
 
     /** Changes directory membership atomically once the mutex is acquired so committed writes always emit refresh events. */
     suspend fun setCustomPackage(packageName: String, included: Boolean): Boolean = commitCustomPackageChange(
@@ -164,20 +182,34 @@ class CleanerRepository internal constructor(
         emitChange = customPackageChangesFlow::emit,
     )
 
-    /** Resolves an optional application label for a package already identified by the privileged service. */
-    private fun customEntry(packageName: String): PackageEntry {
-        val info = try {
-            appContext.packageManager.getApplicationInfo(packageName, PackageManager.MATCH_UNINSTALLED_PACKAGES)
-        } catch (_: PackageManager.NameNotFoundException) {
-            null
-        } catch (_: SecurityException) {
-            null
+    /** Resolves a package visible to the app, including a retained system copy. */
+    private fun applicationInfo(packageName: String): ApplicationInfo? = try {
+        appContext.packageManager.getApplicationInfo(packageName, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
+
+    /** Reads the verified package's own APK when Android filters it from the app's package queries. */
+    private fun archiveInfo(packageName: String, codePath: String?): ApplicationInfo? {
+        val path = File(codePath ?: return null)
+        val apk = when {
+            path.isFile -> path
+            path.resolve("base.apk").isFile -> path.resolve("base.apk")
+            else -> path.resolve("${path.name}.apk")
         }
-        return customEntry(packageName, info)
+        if (!apk.canRead()) return null
+        val archive = appContext.packageManager.getPackageArchiveInfo(apk.path, 0) ?: return null
+        if (archive.packageName != packageName) return null
+        return archive.applicationInfo?.apply {
+            sourceDir = apk.path
+            publicSourceDir = apk.path
+        }
     }
 
     /** Other Android users' packages may be visible to the privileged service only by name. */
-    private fun customEntry(packageName: String, info: ApplicationInfo?): PackageEntry {
+    private fun customEntry(packageName: String, info: ApplicationInfo? = applicationInfo(packageName)): PackageEntry {
         val label = info?.loadLabel(appContext.packageManager)?.toString()?.takeIf(String::isNotBlank)
         return PackageEntry(packageName, label ?: packageName, emptySet())
     }

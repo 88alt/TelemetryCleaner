@@ -255,18 +255,18 @@
     <string name="main_space">Main space</string>
     <string name="custom_package_add_action">Add custom package</string>
     <string name="custom_package_add_title">Add custom test package</string>
-    <string name="custom_package_add_warning">Use this to test vendor or carrier components outside the built-in list. Do not uninstall core system packages.</string>
     <string name="custom_package_input_label">Exact package name</string>
     <string name="custom_package_input_placeholder">e.g. com.vendor.regservice</string>
-    <string name="custom_package_verifying">Verifying package on this device…</string>
+    <string name="custom_package_verifying">Checking…</string>
     <string name="custom_package_invalid_format">Enter a valid full package name (e.g. com.vendor.regservice).</string>
     <string name="custom_package_critical_protected">This package provides core system or recovery functionality and cannot be added as a test package.</string>
     <string name="custom_package_already_bundled">This package is already in the bundled directory.</string>
     <string name="custom_package_already_added">This package is already in your custom list.</string>
-    <string name="custom_package_needs_connection">Connect to Shizuku or Root on the home screen first to verify this package.</string>
-    <string name="custom_package_not_found">Package %1$s was not found on this device.</string>
-    <string name="custom_package_lookup_failed">Could not verify this package name. Check your connection and try again.</string>
-    <string name="custom_package_add_confirm">Verify &amp; add</string>
+    <string name="custom_package_needs_connection">Connect to Shizuku or Root on the home screen first.</string>
+    <string name="custom_package_not_found">No component with this package name was found on this device.</string>
+    <string name="custom_package_lookup_failed">Check failed. Check your connection and try again.</string>
+    <string name="custom_package_check">Check</string>
+    <string name="custom_package_add_confirm">Add</string>
     <string name="section_custom_packages">Custom test packages</string>
     <string name="package_type_system">System app</string>
     <string name="package_type_user">User app</string>
@@ -316,7 +316,7 @@
     <string name="guide_no_freeze">Dhizuku does not support freezing.</string>
     <string name="details_purpose">Purpose</string>
 
-    <string name="purpose_helper">Registers devices and samples signal for China Unicom. The OPPO version reports device and SIM identifiers, coordinates, cell sites, app lists, usage time and traffic to China Unicom.</string>
+    <string name="purpose_helper">Registers devices and samples signal for China Unicom. Reports device and SIM identifiers, coordinates, cell sites, app lists, usage time and traffic to China Unicom.</string>
     <string name="purpose_cta">Registers the device with China Telecom. Requests include IMEI, MEID, SIM card numbers, cell IDs and the network adapter address.</string>
     <string name="purpose_color_dm">Manages devices for China Mobile. Reads device and SIM details, collects app information and reports whether VoLTE is enabled.</string>
     <string name="purpose_olc">Collects diagnostic logs. The ColorOS version uploads crash logs and includes a list of apps in the file metadata.</string>
