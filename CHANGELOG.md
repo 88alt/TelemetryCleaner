@@ -14,6 +14,7 @@
 ## [Unreleased]
 
 1. 安装最低版本由 Android 10（API 29）下调至 Android 9（API 28），兼容仍在使用的老版本设备；未改动清理逻辑与权限链路。
+2. 修复 Android 9 上恢复已卸载系统组件失败的问题：`cmd package install-existing` 的 `--wait` 参数自 Android 10 起才提供，现按系统版本决定是否传入。
 
 ## [v1.6] - 2026-11-26
 
