@@ -193,6 +193,7 @@ private fun AutoCleanupIntervalDialog(
     val invalid = input.isNotBlank() && minutes == null
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(painterResource(R.drawable.ic_settings_schedule), contentDescription = null) },
         title = { Text(stringResource(R.string.settings_auto_cleanup_interval)) },
         text = {
             OutlinedTextField(
@@ -237,6 +238,7 @@ private fun cleanupIntervalLabel(intervalMinutes: Int): String =
 private fun AutoCleanupEnableDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(painterResource(R.drawable.ic_refresh), contentDescription = null) },
         title = { Text(stringResource(R.string.auto_cleanup_enable_title)) },
         text = { Text(stringResource(R.string.auto_cleanup_enable_message)) },
         confirmButton = {

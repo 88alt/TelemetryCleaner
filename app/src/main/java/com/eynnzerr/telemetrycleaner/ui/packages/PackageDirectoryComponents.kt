@@ -225,6 +225,7 @@ internal fun AddCustomPackageDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
         title = { Text(stringResource(R.string.custom_package_add_title)) },
         text = {
             Column(
