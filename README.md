@@ -36,7 +36,7 @@ ADB 启动的 Shizuku 以 shell 身份代理 Binder 调用。App 直接请求系
 
 少数 ROM 会在命令层拒绝卸载系统应用，例如返回 `Failure [only root can delete system app for a particular user]`。Shizuku 模式可通过 `app_process` 调用 `IPackageManager.deletePackageAsUser` 再试一次；若开启了「Dhizuku 增强」，在 shell 身份仍被拦截时还会进一步通过 Device Owner 通道尝试（进入 PMS 时身份切换为 `UID 1000` 并携带 `DELETE_SYSTEM_APP`，已在未 Root ColorOS 16/17 的 `com.oplus.olc` 及 vivo/iQOO 的 `com.vivo.devicereg` 真机实测通过，详见 [OLC 保护分析](docs/reports/oplus-olc-protection.md) 与 [机型实测与使用反馈](docs/user-feedback.md)）。App 回读包状态确认结果，失败时结果页保留原始系统错误。 [app_process 兜底实现](app/src/main/java/com/eynnzerr/telemetrycleaner/data/packagemanager/PackageFallback.kt)
 
-卸载按选定空间执行，会清除该空间中的组件数据。恢复使用系统保留的 APK。自动清理默认关闭，开启后按配置的周期检查所选空间，只处理自动清理名单内的组件。使用 Root 时，设备重启或 App 进程退出后，需在首页重新连接 Root 才会继续自动清理。
+卸载按选定空间执行，会清除该空间中的组件数据。恢复使用系统保留的 APK。自动清理默认关闭，开启后按配置的周期检查所选空间，并在此前通过本应用在原空间手动卸载过的系统组件重新安装后再次清理。使用 Root 时，设备重启或 App 进程退出后，需在首页重新连接 Root 才会继续自动清理。
 
 **已知限制：vivo OriginOS 的 `com.vivo.devicereg`、ColorOS 的 `com.oplus.olc` 等受系统保护组件在纯 Shizuku（UID 2000）下会被拦截，无法直接卸载或冻结；需先安装并激活 Dhizuku（设备所有者），再在应用「设置 → 权限来源」中开启「Dhizuku 增强」（仅支持主空间用户 0），或直接使用 Root。上述受保护组件均已通过免 Root Dhizuku 真机实测，未开启增强开关或未完成 Dhizuku 激活会导致回落失败。**
 
@@ -52,29 +52,19 @@ ADB 启动的 Shizuku 以 shell 身份代理 Binder 调用。App 直接请求系
 | 小米 / Redmi / POCO | 电信 | `com.xiaomi.registration` | 已实测 |
 | 小米 / Redmi / POCO | 移动 | `com.miui.dmregservice` | 已实测 |
 | vivo | 移动 / 电信 | `com.vivo.devicereg` | 已实测（需 Dhizuku 增强或 Root） |
-| 华为及旧荣耀 | 电信（数据） | `com.huawei.android.UEInfoCheck` | 已实测 |
+| 华为及旧荣耀 | 电信 / 联通（数据） | `com.huawei.android.UEInfoCheck` | 已实测 |
 | 华为及旧荣耀 | 电信（短信） | `com.huawei.android.AutoRegSms` | 已实测 |
 | 华为 | 移动 | `com.huawei.regservice` | 已实测 |
-| 荣耀 | 电信（数据） | `com.hihonor.android.UEInfoCheck` | 已实测 |
+| 荣耀 | 电信 / 联通（数据） | `com.hihonor.android.UEInfoCheck` | 已实测 |
 | 荣耀 | 电信（短信） | `com.hihonor.android.AutoRegSms` | 已实测 |
 | 荣耀 | 移动 | `com.hihonor.regservice` | 已实测 |
 | 魅族 / Flyme | 移动 | `com.meizu.regservice` | 已实测 |
+| 摩托罗拉 / 联想 | 移动 / 电信 | `com.motorola.regservice` | 未验证（已拆包核实） |
 | 初代红魔 | 电信 | `cn.nubia.register` | 未验证 |
 
 本人只验证了 SystemHelper 和 OPPO 组件的卸载，小米、华为/荣耀、vivo/iQOO 及三星等由网友验证实测。其他厂商因缺少设备暂未验证，如决定卸载，请自行承担风险。
 
 各厂商社区实测机型与已知问题整理见 [机型实测与使用反馈](docs/user-feedback.md)。欢迎在 [Discussions](https://github.com/Eynnzerr/TelemetryCleaner/discussions) 分享机型实测结果、使用提问或功能讨论；如遇到 Bug 或有未收录的新组件包名线索，请在 [Issues](https://github.com/Eynnzerr/TelemetryCleaner/issues) 提交。反馈时请尽量附上机型、系统版本、包名和实际结果，便于复核。
-
-
-### 待验证组件线索
-
-下列包名暂未加入 App 的检测、卸载或自动清理清单。
-
-| 厂商 | 疑似用途 | 包名 | 社区反馈 |
-| --- | --- | --- | --- |
-| 摩托罗拉 / Moto 国行 | 中国移动 / 中国电信终端自注册（待核实） | `com.motorola.regservice` | [#59](https://github.com/Eynnzerr/TelemetryCleaner/issues/59)：Moto g100s 报告可用 ADB 禁用；未提供固件版本，未验证卸载及对通话、短信、移动数据的影响 |
-
-[公开的 Moto X30 进程记录](https://newandroidbook.com/ddb/X30/)也出现了该包名。#59 所列域名与[中国移动](https://www.scss.tcd.ie/Doug.Leith/pubs/wisecfp034-liu.pdf#page=7)和[中国电信](https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/libraries/modem/zzhc.html)的终端自注册服务吻合，但尚未在 Moto 样机上核实实际联网行为。
 
 ## WIP
 
