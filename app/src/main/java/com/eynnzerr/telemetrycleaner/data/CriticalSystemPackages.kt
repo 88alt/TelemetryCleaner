@@ -72,10 +72,11 @@ internal object CriticalSystemPackages {
         "com.samsung.android.dialer",
         "com.samsung.android.incallui",
 
-        // Tool self and privilege/recovery dependencies (4)
+        // Tool self and privilege/recovery dependencies (5)
         "com.android.shell",
         "moe.shizuku.privileged.api",
         "com.rosan.dhizuku",
+        "af.shizuku.plus.api",
         BuildConfig.APPLICATION_ID,
     )
 

@@ -12,6 +12,7 @@ import com.eynnzerr.telemetrycleaner.data.ScanSnapshot
 import com.eynnzerr.telemetrycleaner.feature.cleaner.CleanerActivity
 import com.eynnzerr.telemetrycleaner.feature.cleaner.CleanerError
 import com.eynnzerr.telemetrycleaner.feature.cleaner.CleanerState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -116,5 +117,19 @@ class FloatingStatusVisibilityTest {
 
         assertTrue(partialFailure.shouldShowFloatingStatusPill(isSummaryVisible = false))
         assertFalse(partialFailure.shouldShowFloatingStatusPill(isSummaryVisible = true))
+    }
+
+    @Test
+    fun summaryStatusKeySeparatesInstalledFromDisabledAndHidden() {
+        val frozenAndHidden = cleanerState(PackageState.DISABLED, PackageState.HIDDEN)
+        val frozenKey = frozenAndHidden.summaryStatusKey()
+        assertEquals(0, frozenKey.installedCount)
+        assertEquals(2, frozenKey.disabledCount)
+        assertFalse(frozenAndHidden.shouldShowFloatingStatusPill(isSummaryVisible = false))
+
+        val mixed = cleanerState(PackageState.INSTALLED, PackageState.DISABLED)
+        val mixedKey = mixed.summaryStatusKey()
+        assertEquals(1, mixedKey.installedCount)
+        assertEquals(1, mixedKey.disabledCount)
     }
 }

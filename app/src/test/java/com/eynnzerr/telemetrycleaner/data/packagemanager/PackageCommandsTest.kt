@@ -559,7 +559,6 @@ class PackageCommandsTest {
             captureDenialLog = false,
         )
         assertFalse(deniedOutcome.success)
-        assertFalse(deniedOutcome.hiddenInstead)
         assertEquals(
             ChangeFailure.SystemError("Failure [DELETE_FAILED_USER_RESTRICTED]"),
             deniedOutcome.failure,
@@ -1148,7 +1147,6 @@ class PackageCommandsTest {
         )
 
         assertTrue(outcome.success)
-        assertFalse(outcome.hiddenInstead)
         assertNull(outcome.failure)
         assertEquals(54000L, capturedVersionCode)
         assertEquals(true, capturedIsSystem)
@@ -1204,10 +1202,9 @@ class PackageCommandsTest {
     }
 
     @Test
-    fun change_uninstallDoesNotFallbackToDisableOrHideWhenDhizukuUninstallBlocked() = runTest {
+    fun change_uninstallDoesNotFallbackToDisableWhenDhizukuUninstallBlocked() = runTest {
         val pkg = "com.vivo.devicereg"
         val target = ChangeTarget(pkg, 0)
-        var hideCalled = false
 
         val executor = FakePackageExecutor(
             onExecute = { args ->
@@ -1236,15 +1233,9 @@ class PackageCommandsTest {
             deleteThroughDhizuku = { _, _, _, _ ->
                 PackageFallbackResult(submitted = false, detail = "DHIZUKU_UNINSTALL_FAILED status=1")
             },
-            hideThroughDhizuku = { _, _ ->
-                hideCalled = true
-                PackageFallbackResult(submitted = true, detail = "Should not run")
-            },
         )
 
         assertFalse(outcome.success)
-        assertFalse(outcome.hiddenInstead)
-        assertFalse(hideCalled)
         assertEquals(
             ChangeFailure.SystemError("Failure [DELETE_FAILED_USER_RESTRICTED]"),
             outcome.failure,
@@ -1255,10 +1246,9 @@ class PackageCommandsTest {
     }
 
     @Test
-    fun change_manualDisableFallsBackToDhizukuHideWhenDisableUserBlocked() = runTest {
+    fun change_manualDisableFailsDirectlyWhenDisableUserBlocked() = runTest {
         val pkg = "com.vivo.devicereg"
         val target = ChangeTarget(pkg, 0)
-        var hidden = false
 
         val executor = FakePackageExecutor(
             onExecute = { PackageShellResult(1, "SecurityException: Cannot disable no root permission") },
@@ -1267,7 +1257,7 @@ class PackageCommandsTest {
                     0,
                     packageDump(
                         pkg,
-                        userLines = listOf("User 0: installed=true hidden=$hidden enabled=0"),
+                        userLines = listOf("User 0: installed=true hidden=false enabled=0"),
                     ),
                 )
             },
@@ -1278,15 +1268,13 @@ class PackageCommandsTest {
             action = PackageAction.DISABLE,
             requireVerifiedSystemIdentity = false,
             captureDenialLog = false,
-            hideThroughDhizuku = { _, _ ->
-                hidden = true
-                PackageFallbackResult(submitted = true, detail = "DHIZUKU_SET_HIDDEN applied=true")
-            },
         )
 
-        assertTrue(outcome.success)
-        assertTrue(outcome.hiddenInstead)
-        assertNull(outcome.failure)
+        assertFalse(outcome.success)
+        assertEquals(
+            ChangeFailure.SystemError("SecurityException: Cannot disable no root permission"),
+            outcome.failure,
+        )
     }
 
     @Test
@@ -1519,9 +1507,60 @@ class PackageCommandsTest {
             },
         )
         assertFalse(denied.success)
-        assertFalse(denied.hiddenInstead)
         val log = denied.denialLog.orEmpty()
         assertTrue(log.contains("Dhizuku uninstall:"))
         assertTrue(log.contains("DHIZUKU_UNINSTALL_FAILED status=1 legacy=-1"))
+    }
+
+    @Test
+    fun read_verifiesSystemIdentityForDocumentedSharedUidBundledPackagesOnly() {
+        fun verifiedFor(pkg: String, appId: Int, flags: String = "SYSTEM HAS_CODE"): Boolean {
+            val executor = FakePackageExecutor(
+                onDump = {
+                    PackageShellResult(
+                        0,
+                        packageDump(
+                            pkg,
+                            appId = appId,
+                            flags = flags,
+                            userLines = listOf("User 0: installed=true enabled=0"),
+                        ),
+                    )
+                },
+            )
+            return (PackageCommands(executor).read(pkg) as PackageReading.Found).record.hasVerifiedSystemIdentity
+        }
+
+        // Bundled OLC runs under system UID (1000); bundled Huawei/Honor/Motorola carrier components run under phone UID (1001).
+        assertTrue(verifiedFor("com.oplus.olc", appId = 1000))
+        assertTrue(verifiedFor("com.huawei.regservice", appId = 1001))
+        assertTrue(verifiedFor("com.huawei.android.UEInfoCheck", appId = 1001))
+        assertTrue(verifiedFor("com.hihonor.regservice", appId = 1001))
+        assertTrue(verifiedFor("com.motorola.regservice", appId = 1001))
+
+        // Non-OLC bundled packages under system UID (1000) and custom packages under shared platform UIDs stay rejected.
+        assertFalse(verifiedFor("com.oppo.ctautoregist", appId = 1000))
+        assertFalse(verifiedFor("com.vendor.custom", appId = 1000))
+        assertFalse(verifiedFor("com.vendor.custom", appId = 1001))
+
+        // Custom system apps with an isolated application UID are eligible; non-system apps never are.
+        assertTrue(verifiedFor("com.vendor.custom", appId = 10123))
+        assertFalse(verifiedFor("com.vendor.custom", appId = 10123, flags = "HAS_CODE"))
+    }
+
+    @Test
+    fun scan_emptyEntriesListsUsersWithoutDumpingPackages() = runTest {
+        val executor = FakePackageExecutor(
+            onExecute = { args ->
+                if (args == listOf("list", "users")) PackageShellResult(0, usersOutput())
+                else PackageShellResult(1, "")
+            },
+        )
+
+        val snapshot = PackageCommands(executor).scan(0, emptyList(), null)
+
+        assertEquals(listOf(0, 10, 11), snapshot.users.map { it.id })
+        assertTrue(snapshot.packages.isEmpty())
+        assertTrue(executor.dumpArgs.isEmpty())
     }
 }
