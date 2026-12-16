@@ -175,7 +175,9 @@ internal class CleanerSettings(
         val names = it[CUSTOM_PACKAGES].orEmpty()
         it[CUSTOM_PACKAGES] = if (included) names + packageName else names - packageName
         if (!included) {
-            it[MANUAL_REMOVALS] = it[MANUAL_REMOVALS].orEmpty().filterNot { key -> key.endsWith(":$packageName") }.toSet()
+            it[MANUAL_REMOVALS] = it[MANUAL_REMOVALS].orEmpty()
+                .filterNot { key -> key.substringAfter(':') == packageName }
+                .toSet()
         }
     }
 

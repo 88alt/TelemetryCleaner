@@ -1,13 +1,10 @@
 package com.eynnzerr.telemetrycleaner.ui.cleaner
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.eynnzerr.telemetrycleaner.R
 import com.eynnzerr.telemetrycleaner.data.ChangeTarget
 import com.eynnzerr.telemetrycleaner.data.DhizukuStatus
@@ -33,11 +30,11 @@ internal fun ProtectedNotice(
 ) {
     val restricted = targets.filter { it.packageName in PackageDirectory.protectedByRom }
     if (restricted.isEmpty() || action == PackageAction.RESTORE) return
-    val main = restricted.any { it.userId == currentUser }
-    val clone = restricted.any { it.userId != currentUser }
+    val main = currentUser != null && restricted.any { it.userId == currentUser }
+    val clone = currentUser != null && restricted.any { it.userId != currentUser }
     val freeze = action == PackageAction.DISABLE
     val ready = enhanced && status == DhizukuStatus.READY
-    PackageInfoCard(Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+    PackageInfoCard(color = MaterialTheme.colorScheme.secondaryContainer) {
         val names = restricted.map { PackageDirectory.variants.getValue(it.packageName).displayName }.distinct()
         Text(
             stringResource(R.string.guide_protected) + " · " + names.joinToString(" / "),

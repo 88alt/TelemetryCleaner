@@ -11,7 +11,6 @@ import com.eynnzerr.telemetrycleaner.data.PackageAction
 import com.eynnzerr.telemetrycleaner.data.PackageState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -94,7 +93,6 @@ class DhizukuBridgeInstrumentedTest {
                 deleteThroughDhizuku = bridge::uninstall,
             )
             assertTrue("Expected Dhizuku uninstall success, got: $uninstallOutcome", uninstallOutcome.success)
-            assertFalse(uninstallOutcome.hiddenInstead)
             assertNull(uninstallOutcome.failure)
 
             val afterUninstall = commands.read(pkg) as PackageReading.Found
@@ -120,7 +118,7 @@ class DhizukuBridgeInstrumentedTest {
     }
 
     @Test
-    fun dhizukuHideAndUnhide_realSystemPackageWhenDisableBlocked() = runBlocking {
+    fun dhizukuUnhide_restoresAlreadyHiddenSystemPackage() = runBlocking {
         val bridge = DhizukuBridge(context)
         val status = bridge.refreshStatus()
         assumeTrue("Requires active and authorized Dhizuku (actual=$status)", status == DhizukuStatus.READY)
@@ -135,17 +133,9 @@ class DhizukuBridgeInstrumentedTest {
         assertEquals(PackageState.INSTALLED, initial.record.users[0])
 
         try {
-            // 1. Manual disable falls back to Dhizuku hide when shell disable-user is blocked.
-            val hideOutcome = commands.change(
-                target = target,
-                action = PackageAction.DISABLE,
-                requireVerifiedSystemIdentity = false,
-                captureDenialLog = false,
-                hideThroughDhizuku = { p, u -> bridge.setApplicationHidden(p, u, hidden = true) },
-            )
-            assertTrue("Expected Dhizuku hide success, got: $hideOutcome", hideOutcome.success)
-            assertTrue("Expected hiddenInstead=true, got: $hideOutcome", hideOutcome.hiddenInstead)
-            assertNull(hideOutcome.failure)
+            // 1. Place the package in HIDDEN state directly via DevicePolicyManager (e.g. hidden by an earlier version).
+            val hidden = bridge.setApplicationHidden(pkg, 0, hidden = true)
+            assertTrue("Expected DevicePolicyManager hide setup to succeed, got: $hidden", hidden.submitted)
 
             val afterHide = commands.read(pkg) as PackageReading.Found
             assertEquals(PackageState.HIDDEN, afterHide.record.users[0])

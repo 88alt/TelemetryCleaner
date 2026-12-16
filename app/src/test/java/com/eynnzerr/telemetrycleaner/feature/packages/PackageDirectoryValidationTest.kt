@@ -51,6 +51,7 @@ class PackageDirectoryValidationTest {
             "cn.nubia.launcher",
             "com.android.shell",
             "moe.shizuku.privileged.api",
+            "af.shizuku.plus.api",
             "com.rosan.dhizuku",
             BuildConfig.APPLICATION_ID,
         )

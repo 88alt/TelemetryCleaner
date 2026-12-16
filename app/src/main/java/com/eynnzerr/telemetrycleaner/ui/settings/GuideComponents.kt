@@ -43,7 +43,11 @@ internal fun GuideProgress(dhizuku: Boolean, done: Int, total: Int) {
         color = MaterialTheme.colorScheme.secondaryContainer,
     ) {
         Text(stringResource(R.string.guide_steps, done, total), style = MaterialTheme.typography.titleMedium)
-        LinearProgressIndicator(progress = { done.toFloat() / total }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
+        LinearProgressIndicator(
+            progress = { if (total > 0) done.toFloat() / total else 0f },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.16f),
+        )
         Text(stringResource(if (dhizuku) R.string.guide_dhizuku_intro else R.string.guide_shizuku_intro),
             style = MaterialTheme.typography.bodyMedium)
     }

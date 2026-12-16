@@ -31,12 +31,22 @@ internal object PackageDirectory {
             PackageEntry("com.vivo.devicereg", "Device Management", setOf(Carrier.MOBILE, Carrier.TELECOM), R.string.purpose_vivo),
         ),
         PackageFamily.HUAWEI to listOf(
-            PackageEntry("com.huawei.android.UEInfoCheck", "UEInfoCheck", setOf(Carrier.TELECOM), R.string.purpose_hw_ue),
+            PackageEntry(
+                "com.huawei.android.UEInfoCheck",
+                "UEInfoCheck",
+                setOf(Carrier.TELECOM, Carrier.UNICOM),
+                R.string.purpose_hw_ue,
+            ),
             PackageEntry("com.huawei.android.AutoRegSms", "AutoRegSms", setOf(Carrier.TELECOM), R.string.purpose_hw_sms),
             PackageEntry("com.huawei.regservice", "RegService", setOf(Carrier.MOBILE), R.string.purpose_hw_dm),
         ),
         PackageFamily.HONOR to listOf(
-            PackageEntry("com.hihonor.android.UEInfoCheck", "UEInfoCheck", setOf(Carrier.TELECOM), R.string.purpose_honor_ue),
+            PackageEntry(
+                "com.hihonor.android.UEInfoCheck",
+                "UEInfoCheck",
+                setOf(Carrier.TELECOM, Carrier.UNICOM),
+                R.string.purpose_honor_ue,
+            ),
             PackageEntry("com.hihonor.android.AutoRegSms", "AutoRegSms", setOf(Carrier.TELECOM), R.string.purpose_honor_sms),
             PackageEntry("com.hihonor.regservice", "RegService", setOf(Carrier.MOBILE), R.string.purpose_honor_dm),
         ),
@@ -44,7 +54,12 @@ internal object PackageDirectory {
             PackageEntry("com.meizu.regservice", "RegService", setOf(Carrier.MOBILE), R.string.purpose_flyme),
         ),
         PackageFamily.MOTOROLA to listOf(
-            PackageEntry("com.motorola.regservice", "RegService", emptySet(), R.string.purpose_moto),
+            PackageEntry(
+                "com.motorola.regservice",
+                "RegService",
+                setOf(Carrier.MOBILE, Carrier.TELECOM),
+                R.string.purpose_moto,
+            ),
         ),
         PackageFamily.NUBIA to listOf(
             PackageEntry("cn.nubia.register", "RegisterApplication", setOf(Carrier.TELECOM), R.string.purpose_nubia),

@@ -121,6 +121,10 @@
         <item quantity="one">%d installed component</item>
         <item quantity="other">%d installed components</item>
     </plurals>
+    <plurals name="summary_disabled_components">
+        <item quantity="one">%d other component disabled or hidden</item>
+        <item quantity="other">%d other components disabled or hidden</item>
+    </plurals>
     <string name="summary_scan_incomplete">Incomplete scan</string>
     <string name="summary_scan_incomplete_description">Some component states could not be confirmed. See the reasons below.</string>
     <string name="section_components">Scan results</string>
@@ -288,7 +292,7 @@
     <string name="guide_install_d_body">Set up Shizuku first. Install Dhizuku only if you need enhanced access.</string>
     <string name="guide_install_s_body">Install the app from its official releases page and return here.</string>
     <string name="guide_activate">Activate device owner</string>
-    <string name="guide_activate_body">Open Dhizuku, select device owner and activate via a running Shizuku service. See troubleshooting below for errors.</string>
+    <string name="guide_activate_body">Open Dhizuku, select device owner and activate via a running Shizuku service. On OriginOS 7, if wireless activation is blocked, reboot without starting Shizuku and activate over USB ADB.</string>
     <string name="guide_allow_d">Grant Dhizuku access</string>
     <string name="guide_allow_d_body">Request access here and check the application name in the prompt.</string>
     <string name="guide_enable">Enable enhancement</string>
@@ -297,8 +301,12 @@
     <string name="guide_help">Troubleshooting</string>
     <string name="guide_users">Multiple users detected</string>
     <string name="guide_users_body">Check guest accounts, system clones, private spaces and dual apps. Removing a space deletes its data.</string>
+    <plurals name="guide_multi_user_warning">
+        <item quantity="one">%d extra user space detected (such as a clone, guest, or private space). Close or remove it before activating Dhizuku as device owner.</item>
+        <item quantity="other">%d extra user spaces detected (such as clones, guests, or private spaces). Close or remove them before activating Dhizuku as device owner.</item>
+    </plurals>
     <string name="guide_accounts">Accounts or owner already present</string>
-    <string name="guide_accounts_body">Check system Accounts and sync for vendor and other accounts. If an owner already exists, identify it first. Avoid erasing device data to activate access.</string>
+    <string name="guide_accounts_body">Check system Accounts and sync and temporarily sign out of vendor (such as vivo) and third-party accounts. If an owner already exists, identify it first. Avoid erasing device data to activate access.</string>
     <string name="guide_sync">Wireless pairing fails</string>
     <string name="guide_sync_body">Check Wi-Fi and allow Shizuku notifications. Generate a fresh pairing code in Wireless debugging if it expired.</string>
     <string name="guide_denied">Service running but scan unavailable</string>
@@ -314,26 +322,26 @@
     <string name="guide_service_needed">Connect Shizuku first</string>
 
     <string name="guide_no_freeze">Dhizuku does not support freezing.</string>
-    <string name="details_purpose">Purpose</string>
+    <string name="details_purpose">Privacy risk</string>
 
-    <string name="purpose_helper">Registers devices and samples signal for China Unicom. Reports device and SIM identifiers, coordinates, cell sites, app lists, usage time and traffic to China Unicom.</string>
-    <string name="purpose_cta">Registers the device with China Telecom. Requests include IMEI, MEID, SIM card numbers, cell IDs and the network adapter address.</string>
-    <string name="purpose_color_dm">Manages devices for China Mobile. Reads device and SIM details, collects app information and reports whether VoLTE is enabled.</string>
-    <string name="purpose_olc">Collects diagnostic logs. The ColorOS version uploads crash logs and includes a list of apps in the file metadata.</string>
-    <string name="purpose_xm_cta">Registers the device with China Telecom. The Xiaomi version sends device details online and by SMS and repeats registration when the SIM changes.</string>
-    <string name="purpose_xm_dm">Manages devices for China Mobile. On Xiaomi 15, server settings control reporting of phone numbers, device and SIM IDs, app lists, launches, foreground time and traffic.</string>
-    <string name="purpose_onetrack">Tracks usage of Xiaomi Security.</string>
-    <string name="purpose_misight">Monitors Xiaomi system health for diagnostics.</string>
-    <string name="purpose_analytics">Measures app usage. Captured traffic shows this service sending Xiaomi a history of app windows viewed, when they opened and for how long.</string>
-    <string name="purpose_vivo">Manages China Mobile devices and handles China Telecom registration. The local database records installed apps and usage time. The code also reads device IDs, cell sites and Wi-Fi information.</string>
-    <string name="purpose_hw_ue">Checks devices for China Telecom and China Unicom. Reports both slots’ IMEIs, IMSIs, ICCIDs, the network adapter address and cell IDs.</string>
-    <string name="purpose_hw_sms">Registers with China Telecom by SMS. The message includes model, software version, MEID and IMEI. IMS registration also sends IMSI.</string>
-    <string name="purpose_hw_dm">Manages devices for China Mobile. Reads phone numbers, device and SIM IDs, cell and Wi-Fi data. Reports device details and installed apps to the carrier.</string>
-    <string name="purpose_honor_ue">Checks devices for China Telecom and China Unicom. Compares SIM numbers and software versions, samples signal strength and reports VoLTE status.</string>
-    <string name="purpose_honor_sms">Sends China Telecom a registration SMS at startup, on SIM changes or when IMS status changes.</string>
-    <string name="purpose_honor_dm">Manages devices for China Mobile. Monitors SIM, 5G and VoLTE changes, collects network details and reports device status to the carrier.</string>
-    <string name="purpose_flyme">Registers Flyme devices with China Mobile.</string>
-    <string name="purpose_moto">Registers Motorola and Lenovo devices. The app contains China Mobile and China Telecom registration addresses.</string>
-    <string name="purpose_nubia">Handles China Telecom registration on the original REDMAGIC phone.</string>
+    <string name="purpose_helper">Collects GPS coordinates via the Baidu location SDK, cell towers, installed apps, foreground usage time, and per-app traffic alongside device and SIM IDs for China Unicom. Links your identity to movement history and app habits, and defaults to plaintext HTTP.</string>
+    <string name="purpose_cta">Silently reports IMEI, MEID, SIM IDs, cell IDs, and Wi-Fi MAC address to China Telecom in the background. Ties non-resettable hardware and SIM identities to rough location with no user opt-out.</string>
+    <string name="purpose_color_dm">Collects your full installed app list, launch counts, usage time, nearby Wi-Fi networks, cell sites, and hardware/SIM IDs (IMEI, OAID, IMSI), uploading them to China Mobile (fxltsbl.com). Continuously profiles device identity and app habits without user consent.</string>
+    <string name="purpose_olc">Runs persistently as the privileged system user and uploads compressed archives from 50+ log directories (touch, GPS, Wi-Fi, Bluetooth, camera, modem) on a schedule or cloud push, with an app list in the metadata. Protected by the ROM with no user off switch.</string>
+    <string name="purpose_xm_cta">Runs with phone-process privileges and sends device and SIM identifiers to China Telecom over the network and silent SMS, repeating whenever the SIM changes. Links hardware and SIM identity outside standard permission controls.</string>
+    <string name="purpose_xm_dm">Controlled by carrier server settings to report your phone number, device and SIM IDs, installed app list, launch counts, foreground time, and traffic to China Mobile. Ties your phone number to ongoing app usage with reporting controlled remotely.</string>
+    <string name="purpose_onetrack">Collects bootloader, verified-boot, debug-policy, fingerprint-key, and recovery status at boot for the system log pipeline. Has no direct internet permission, so its privacy exposure is comparatively small and removal is safe.</string>
+    <string name="purpose_misight">Uploads system diagnostic and crash logs to Xiaomi servers. Even with the User Experience Program turned off, system errors still trigger uploads, and it checks specific app states such as WeChat auto-start. Only needed for official support diagnostics.</string>
+    <string name="purpose_analytics">Continuously logs every app screen you open, when you opened it, and how long you stayed, uploading the history to Xiaomi (tracking.miui.com). Reconstructs detailed daily usage habits with no user-facing purpose beyond telemetry.</string>
+    <string name="purpose_vivo">On-device databases confirm it records all installed apps, launch counts, and usage time, with 40 default-granted privileges including background location, cell/Wi-Fi scans, system logs, and SMS for China Mobile and Telecom. Supports remote code patches (patch.jar) and is protected by the ROM.</string>
+    <string name="purpose_hw_ue">Runs with phone-process privileges to send dual-SIM IMEIs, IMSIs, ICCIDs, MAC address, and cell IDs to China Telecom and China Unicom. Uses plaintext HTTP without TLS (exposing metadata on the wire) and bypasses normal permission toggles, though it does not collect app lists.</string>
+    <string name="purpose_hw_sms">Silently texts your model, software version, MEID, IMEI, and IMSI to China Telecom (10659401) at boot or SIM change. Has no internet permission and does not read app lists, but holds SMS send/read/receive privileges under the phone UID.</string>
+    <string name="purpose_hw_dm">Runs persistently as a core phone process, reporting your phone number, dual-SIM IMEI/IMSI, installed and preinstalled app lists, nearby Wi-Fi, cell sites, and traffic to China Mobile. Bypasses permission toggles with no opt-out and loads remote patch.jar code, so its collection ceiling is unbounded.</string>
+    <string name="purpose_honor_ue">Honor’s China Telecom and Unicom checker, running with phone-process privileges to compare SIM ICCID and firmware versions, sample cellular signal, and report VoLTE state. Continuously ties SIM identity to network conditions outside standard permission controls.</string>
+    <string name="purpose_honor_sms">Honor’s China Telecom SMS registrar, silently texting 10659401 at boot, SIM swaps, or IMS changes (including satellite registration). Transmits device and SIM identifiers without prompting while holding SMS privileges.</string>
+    <string name="purpose_honor_dm">Honor’s built-in China Mobile Richinfo DM client (CoAP/LWM2M and HTTP), monitoring SIM, 5G, and VoLTE changes for periodic heartbeats, network/location collection, and device snapshots. Reports silently to the carrier with no user off switch.</string>
+    <string name="purpose_flyme">Flyme’s preinstalled China Mobile registration and management service, which typically reads and reports device and SIM identifiers in the background. Not yet independently decompiled by this project, so its full collection scope is unverified.</string>
+    <string name="purpose_moto">Runs persistently under the phone UID. Its China Mobile SDK collects device/SIM IDs, location, Wi-Fi, app lists, usage time, and traffic with remote patch.jar loading; its Telecom module reports device, SIM, and cell info over plaintext HTTP and silent SMS (10659401) while intercepting replies.</string>
+    <string name="purpose_nubia">Preinstalled China Telecom auto-registration package on the original REDMAGIC phone, typically reporting device (IMEI/MEID) and SIM identifiers in the background. Not yet independently decompiled by this project, so its full scope is unverified.</string>
 
 </resources>

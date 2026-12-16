@@ -30,6 +30,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
+import com.eynnzerr.telemetrycleaner.data.PrivilegeStatus
 import com.eynnzerr.telemetrycleaner.data.preferences.CleanerSettings
 import com.eynnzerr.telemetrycleaner.feature.cleaner.CleanerIntent
 import com.eynnzerr.telemetrycleaner.feature.cleaner.CleanerUiEvent
@@ -157,16 +158,21 @@ class MainActivity : ComponentActivity() {
                         }
                         entry<Destination.Guide> { guide ->
                             val current = settingsState.value
+                            val snapshot = cleanerState.value.snapshot
+                            val extraSpaceCount = snapshot?.users?.count { it.id != snapshot.currentUserId } ?: 0
                             AccessGuideScreen(
                                 startWithDhizuku = guide.dhizuku,
                                 connection = cleanerState.value.connection,
                                 dhizuku = current.dhizukuStatus,
                                 enhanced = current.dhizukuFallbackEnabled == true,
+                                extraSpaceCount = extraSpaceCount,
                                 onAuthorize = { cleanerViewModel.dispatch(CleanerIntent.RequestPermission) },
                                 onAuthorizeDhizuku = settingsViewModel::requestDhizukuPermission,
                                 onEnable = { settingsViewModel.setDhizukuFallbackEnabled(true) },
                                 onRefresh = {
-                                    cleanerViewModel.dispatch(CleanerIntent.Refresh)
+                                    if (cleanerState.value.connection.status != PrivilegeStatus.READY) {
+                                        cleanerViewModel.dispatch(CleanerIntent.Refresh)
+                                    }
                                     settingsViewModel.refreshDhizukuStatus()
                                 },
                                 onOpenLink = ::openLink,
@@ -177,7 +183,10 @@ class MainActivity : ComponentActivity() {
                             val currentSettings = settingsState.value
                             SettingsScreen(
                                 state = cleanerState.value,
-                                onOpenGuide = { navigateIfAt(Destination.Settings, Destination.Guide(false)) },
+                                onOpenGuide = {
+                                    val openDhizuku = cleanerState.value.connection.status == PrivilegeStatus.READY
+                                    navigateIfAt(Destination.Settings, Destination.Guide(openDhizuku))
+                                },
                                 onSelectBackend = { cleanerViewModel.dispatch(CleanerIntent.SelectBackend(it)) },
                                 dhizukuFallbackEnabled = currentSettings.dhizukuFallbackEnabled,
                                 dhizukuStatus = currentSettings.dhizukuStatus,

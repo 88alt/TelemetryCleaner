@@ -10,6 +10,7 @@ import com.eynnzerr.telemetrycleaner.data.ChangeTarget
 import com.eynnzerr.telemetrycleaner.data.ComponentPermission
 import com.eynnzerr.telemetrycleaner.data.DetectedPackage
 import com.eynnzerr.telemetrycleaner.data.PackageAction
+import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.PackageEntry
 import com.eynnzerr.telemetrycleaner.data.PackageScanIssue
 import com.eynnzerr.telemetrycleaner.data.PackageState
@@ -300,8 +301,6 @@ internal class PackageCommands(
      * command layer fails. The original system error still describes a failed retry.
      * [deleteThroughDhizuku] retries one uninstall through Dhizuku's Device Owner `PackageInstaller`
      * when shell-UID deletion is blocked.
-     * [hideThroughDhizuku] falls back to `DevicePolicyManager.setApplicationHidden(..., true)` when
-     * `disable-user` is blocked in Shizuku mode.
      * [unhideThroughDhizuku] restores a `HIDDEN` package through Dhizuku.
      * [installExistingThroughDhizuku] retries `RESTORABLE` restoration through DevicePolicyManager
      * when `cmd package install-existing` is blocked.
@@ -317,7 +316,6 @@ internal class PackageCommands(
         submitDeniedFailure: ChangeFailure? = null,
         deleteThroughAppProcess: ((String, Int, Int) -> PackageFallbackResult)? = null,
         deleteThroughDhizuku: ((String, Int, Long, Boolean) -> PackageFallbackResult)? = null,
-        hideThroughDhizuku: ((String, Int) -> PackageFallbackResult)? = null,
         unhideThroughDhizuku: ((String, Int) -> PackageFallbackResult)? = null,
         installExistingThroughDhizuku: ((String, Int) -> PackageFallbackResult)? = null,
         allowShellUnhide: Boolean = false,
@@ -468,26 +466,6 @@ internal class PackageCommands(
             }
         }
 
-        var dhizukuHide: PackageFallbackResult? = null
-        if (!submitDeniedOnRetry && action == PackageAction.DISABLE && hideThroughDhizuku != null) {
-            val currentVersionMatches = record.versionCode != null && afterRequest.versionCode() == record.versionCode
-            if (post == PackageState.INSTALLED &&
-                currentVersionMatches &&
-                afterRequest.enabledFor(target.userId).isExplicitlyEnabled()
-            ) {
-                if (canSubmit()) {
-                    currentCoroutineContext().ensureActive()
-                    dhizukuHide = hideThroughDhizuku(packageName, target.userId)
-                    val updatedAfterHide = read(packageName)
-                    if (readUserState(target, updatedAfterHide) == PackageState.HIDDEN) {
-                        return ChangeOutcome(target, true, null, hiddenInstead = true)
-                    }
-                } else {
-                    submitDeniedOnRetry = true
-                }
-            }
-        }
-
         if (!submitDeniedOnRetry && action == PackageAction.RESTORE && !reenable &&
             installExistingThroughDhizuku != null && post == PackageState.RESTORABLE
         ) {
@@ -508,7 +486,7 @@ internal class PackageCommands(
         val result = attempt.getOrNull()
         val failure = attempt.exceptionOrNull()
         if (failure != null && failure !is SecurityException &&
-            dhizukuUninstall == null && dhizukuHide == null && !submitDeniedOnRetry
+            dhizukuUninstall == null && !submitDeniedOnRetry
         ) {
             throw failure
         }
@@ -777,9 +755,13 @@ internal class PackageCommands(
                 versionCode.find(it)?.groupValues?.get(1)?.toLongOrNull()
             },
             codePath = codePath,
-            // ColorOS ships OLC under the system UID. Keep the application UID check for custom packages.
-            hasVerifiedSystemIdentity = isSystem && appId != null &&
-                (appId >= 10_000 || (appId == 1000 && packageName == "com.oplus.olc")),
+            // ColorOS ships OLC under system UID (1000), and several bundled carrier packages
+            // (Huawei/Honor/Motorola) run under phone UID (1001). Keep appId >= 10000 for custom packages.
+            hasVerifiedSystemIdentity = isSystem && appId != null && (
+                appId >= 10_000 ||
+                    (appId == 1000 && packageName == "com.oplus.olc") ||
+                    (appId == 1001 && packageName in PackageDirectory.variants)
+                ),
             hasSystemCopy = isSystem.takeIf { flagFields.isNotEmpty() },
             enabledSettings = enabledSettings,
             hasVerifiedApk = hasVerifiedApk,

@@ -293,12 +293,10 @@ sealed interface ChangeFailure {
  * @property success Whether Android reports the requested resulting state.
  * @property failure The structured reason an operation failed or could not be confirmed.
  * @property denialLog Diagnostics from a manual uninstall rejected by the package service.
- * @property hiddenInstead Whether Dhizuku hid the package as a fallback when disabling it was blocked.
  */
 data class ChangeOutcome(
     val target: ChangeTarget,
     val success: Boolean,
     val failure: ChangeFailure? = null,
     val denialLog: String? = null,
-    val hiddenInstead: Boolean = false,
 )

@@ -11,6 +11,7 @@ import com.eynnzerr.telemetrycleaner.data.PrivilegeConnection
 import com.eynnzerr.telemetrycleaner.data.PrivilegeStatus
 import com.eynnzerr.telemetrycleaner.data.commitCustomPackageChange
 import com.eynnzerr.telemetrycleaner.data.preferences.CleanerSettings
+import com.eynnzerr.telemetrycleaner.data.preferences.removalKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -151,5 +152,65 @@ class PackageDirectoryViewModelTest {
         assertEquals(AddCustomPackageStatus.Idle, viewModel.state.value.status)
 
         stateCollector.cancel()
+    }
+
+    @Test
+    fun checkPackage_reportsNotFoundAndLookupFailedAndResetsWhenInputChanges() = runTest(testDispatcher) {
+        val settings = CleanerSettings(InMemoryPreferencesDataStore(), logWarning = { _, _ -> })
+        val connection = MutableStateFlow(PrivilegeConnection(PrivilegeBackend.SHIZUKU, PrivilegeStatus.READY))
+        val viewModel = PackageDirectoryViewModel(
+            connectionFlow = connection,
+            lookupPackage = { pkg ->
+                when (pkg) {
+                    "com.example.missing" -> null
+                    "com.example.error" -> error("transport error")
+                    else -> CustomPackagePreview(PackageEntry(pkg, "Found App", emptySet()), null)
+                }
+            },
+            setCustomPackage = { _, _ -> true },
+            settings = settings,
+        )
+        val stateCollector = launch { viewModel.state.collect {} }
+
+        viewModel.openAddDialog()
+        viewModel.onInputChange("com.example.missing")
+        viewModel.checkPackage()
+        advanceUntilIdle()
+        assertEquals(AddCustomPackageStatus.NotFound, viewModel.state.value.status)
+
+        viewModel.onInputChange("com.example.error")
+        advanceUntilIdle()
+        assertEquals(AddCustomPackageStatus.Idle, viewModel.state.value.status)
+        viewModel.checkPackage()
+        advanceUntilIdle()
+        assertEquals(AddCustomPackageStatus.LookupFailed, viewModel.state.value.status)
+
+        viewModel.onInputChange("com.example.present")
+        viewModel.checkPackage()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.status is AddCustomPackageStatus.Found)
+
+        // Editing a checked package name clears the preview so stale entries cannot be added.
+        viewModel.onInputChange("com.example.other")
+        advanceUntilIdle()
+        assertEquals(AddCustomPackageStatus.Idle, viewModel.state.value.status)
+
+        stateCollector.cancel()
+    }
+
+    @Test
+    fun cleanerSettings_removingCustomPackageClearsOnlyItsManualRemovals() = runTest(testDispatcher) {
+        val settings = CleanerSettings(InMemoryPreferencesDataStore(), logWarning = { _, _ -> })
+        assertTrue(settings.setCustomPackage("com.example.foo", included = true))
+        assertTrue(settings.setCustomPackage("com.example.foo.extra", included = true))
+        assertTrue(settings.setManuallyRemoved(removalKey(0L, "com.example.foo"), removed = true))
+        assertTrue(settings.setManuallyRemoved(removalKey(10L, "com.example.foo"), removed = true))
+        assertTrue(settings.setManuallyRemoved(removalKey(0L, "com.example.foo.extra"), removed = true))
+
+        assertTrue(settings.setCustomPackage("com.example.foo", included = false))
+
+        val prefs = settings.readPreferences()
+        assertEquals(setOf("com.example.foo.extra"), prefs.customPackageNames)
+        assertEquals(setOf(removalKey(0L, "com.example.foo.extra")), prefs.removals)
     }
 }

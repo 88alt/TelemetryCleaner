@@ -328,5 +328,11 @@ class CleanerReducerTest {
             listOf(ChangeOutcome(mainTarget, false, ChangeFailure.HiddenByDeviceOwner)),
         )
         assertTrue(hiddenRestore.needsDhizukuNotice(PrivilegeBackend.SHIZUKU, currentUserId = 0, dhizukuFallbackEnabled = false))
+
+        val mainDisableDenied = CleanerPanel.Results(
+            PackageAction.DISABLE,
+            listOf(ChangeOutcome(mainTarget, false, ChangeFailure.SystemError("SecurityException: Cannot disable"))),
+        )
+        assertFalse(mainDisableDenied.needsDhizukuNotice(PrivilegeBackend.SHIZUKU, currentUserId = 0, dhizukuFallbackEnabled = true))
     }
 }

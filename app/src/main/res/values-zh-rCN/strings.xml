@@ -119,6 +119,9 @@
     <plurals name="installed_components">
         <item quantity="other">%d 个已安装</item>
     </plurals>
+    <plurals name="summary_disabled_components">
+        <item quantity="other">另有 %d 个已停用或已隐藏</item>
+    </plurals>
     <string name="summary_scan_incomplete">检测不完整</string>
     <string name="summary_scan_incomplete_description">部分组件状态无法确认，原因见下方。</string>
     <string name="section_components">检测结果</string>
@@ -282,7 +285,7 @@
     <string name="guide_install_d_body">先完成 Shizuku 配置，再安装 Dhizuku。普通扫描无需这一步。</string>
     <string name="guide_install_s_body">从官方发布页下载并安装，完成后返回这里。</string>
     <string name="guide_activate">激活设备所有者</string>
-    <string name="guide_activate_body">打开 Dhizuku，选择设备所有者，通过已启动的 Shizuku 激活。遇到报错可查看下方排查说明。</string>
+    <string name="guide_activate_body">打开 Dhizuku，选择设备所有者，通过已启动的 Shizuku 激活。OriginOS 7 若无线激活受阻，可重启后不启 Shizuku，经电脑 USB ADB 激活。</string>
     <string name="guide_allow_d">授予 Dhizuku 权限</string>
     <string name="guide_allow_d_body">在本页请求权限，核对弹窗中的应用名称后允许。</string>
     <string name="guide_enable">开启增强</string>
@@ -290,9 +293,12 @@
     <string name="guide_official">查看官方教程</string>
     <string name="guide_help">常见问题</string>
     <string name="guide_users">提示存在多个用户</string>
-    <string name="guide_users_body">检查访客、系统分身、隐私空间和应用双开。移除空间会清除其中的数据。</string>
+    <string name="guide_users_body">检查访客、系统分身、原子隐私空间和应用双开。移除空间会清除其中的数据。</string>
+    <plurals name="guide_multi_user_warning">
+        <item quantity="other">当前检测到 %d 个额外用户空间（如分身、访客或隐私空间），激活 Dhizuku 设备所有者前需先关闭或移除这些空间。</item>
+    </plurals>
     <string name="guide_accounts">提示已有账号或设备所有者</string>
-    <string name="guide_accounts_body">在系统设置的账号与同步中检查厂商和第三方账号。若已有设备所有者，先确认当前管理方。请勿为激活而清除设备数据。</string>
+    <string name="guide_accounts_body">在系统设置的账号与同步中检查并临时退出厂商账号（如 vivo 账号）及第三方账号。若已有设备所有者，先确认当前管理方。请勿为激活而清除设备数据。</string>
     <string name="guide_sync">无线调试配对失败</string>
     <string name="guide_sync_body">确认已连接 Wi-Fi，允许 Shizuku 发送通知。配对码过期后，在无线调试页面重新生成。</string>
     <string name="guide_denied">服务已启动但无法扫描</string>
@@ -308,26 +314,26 @@
     <string name="guide_service_needed">请先连接 Shizuku</string>
 
     <string name="guide_no_freeze">Dhizuku 不支持冻结。</string>
-    <string name="details_purpose">用途</string>
+    <string name="details_purpose">隐私风险</string>
 
-    <string name="purpose_helper">为中国联通注册终端、采样信号。向联通上报设备与 SIM 卡标识、经纬度、基站信息，以及应用列表、使用时长和流量。</string>
-    <string name="purpose_cta">为中国电信自动注册终端。注册请求包含 IMEI、MEID、SIM 卡号、基站编号和网卡地址。</string>
-    <string name="purpose_color_dm">中国移动的终端管理服务。读取设备和 SIM 卡信息，收集应用信息，并上报 VoLTE 开关状态。</string>
-    <string name="purpose_olc">收集系统故障日志。ColorOS 版会打包上传崩溃日志，上传文件的描述信息中包含应用列表。</string>
-    <string name="purpose_xm_cta">为中国电信自动注册终端。小米版通过网络和短信向电信发送设备信息，换卡时会重新注册。</string>
-    <string name="purpose_xm_dm">中国移动的终端管理服务。小米 15 版按下发配置上报手机号、设备与 SIM 卡标识、应用列表、启动次数、前台时长和流量。</string>
-    <string name="purpose_onetrack">统计小米安全中心的使用行为。</string>
-    <string name="purpose_misight">监测小米系统的运行质量，用于故障诊断。</string>
-    <string name="purpose_analytics">统计应用使用情况。小米设备的抓包记录显示，该服务会向小米上报用户打开的应用窗口、打开时间和停留时长。</string>
-    <string name="purpose_vivo">负责中国移动终端管理和中国电信自注册。实机数据库记录了应用列表和使用时长，采集代码还会读取设备标识、基站和 Wi-Fi 信息。</string>
-    <string name="purpose_hw_ue">为中国电信和联通核查终端信息。上报内容包括双卡 IMEI、IMSI、ICCID、网卡地址和基站编号。</string>
-    <string name="purpose_hw_sms">通过短信向中国电信注册。短信包含机型、软件版本、MEID 和 IMEI，使用 IMS 注册时还会发送 IMSI。</string>
-    <string name="purpose_hw_dm">中国移动的终端管理服务。读取手机号、设备与 SIM 卡标识、基站和 Wi-Fi 信息，向移动上报终端信息和应用列表。</string>
-    <string name="purpose_honor_ue">为中国电信和联通核查终端信息。比对 SIM 卡号和软件版本，定期采集手机信号并上报 VoLTE 状态。</string>
-    <string name="purpose_honor_sms">开机、换卡或 IMS 状态改变时向中国电信发送注册短信。</string>
-    <string name="purpose_honor_dm">中国移动的终端管理服务。监听 SIM 卡、5G 和 VoLTE 状态变化，采集网络信息并向移动上报终端状态。</string>
-    <string name="purpose_flyme">Flyme 的中国移动终端注册服务。</string>
-    <string name="purpose_moto">摩托罗拉和联想的终端注册服务。安装包包含中国移动和电信的注册地址。</string>
-    <string name="purpose_nubia">为初代红魔手机办理中国电信终端注册。</string>
+    <string name="purpose_helper">后台调用百度定位采集经纬度与基站信息，同时读取已装应用、前台使用时长和各应用流量，连同设备与 SIM 标识一并上报联通。可长期关联个人身份、活动轨迹与使用习惯，且默认通过明文 HTTP 传输。</string>
+    <string name="purpose_cta">后台自动向中国电信上报 IMEI、MEID、SIM 卡标识、基站编号与网卡 MAC 地址。会将不可重置的硬件及 SIM 身份与大致位置绑定上传，且没有用户关闭开关。</string>
+    <string name="purpose_color_dm">后台采集全量已装应用列表、启动次数与使用时长、附近 Wi-Fi 列表、基站位置及 IMEI/OAID 等硬件与 SIM 标识，加密回传至移动服务器（fxltsbl.com）。无需用户同意即可持续构建设备指纹与使用行为画像。</string>
+    <string name="purpose_olc">以系统最高身份（system）常驻后台，可按定时或云端推送打包上传触控、GPS、Wi-Fi、蓝牙、相机与基带等 50 余类系统日志，并在上传元数据中附带应用列表。受系统保护且无法在设置中关闭。</string>
+    <string name="purpose_xm_cta">以电话进程身份在后台通过网络与静默短信向中国电信上报设备及 SIM 卡标识，换卡时自动重报。会将硬件与号卡身份关联外传，且常规权限管理无法拦截。</string>
+    <string name="purpose_xm_dm">受运营商服务端配置控制，在后台上报手机号、设备与 SIM 标识、已装应用列表、启动次数、前台时长及流量。可将真实手机号与日常软件使用记录长期绑定，采集开关由服务端而非用户决定。</string>
+    <string name="purpose_onetrack">开机时采集 Bootloader 解锁、安全启动、调试策略、指纹密钥状态与系统恢复记录，交由系统日志链路上报。本身无联网权限，隐私暴露面相对较小，卸载不影响正常使用。</string>
+    <string name="purpose_misight">后台向小米服务器上传系统诊断与异常日志，即使关闭「用户体验计划」，系统出错时仍会自动上传，并单独采集微信自启动与 B 站悬浮窗等状态。除官方客服远程诊断与反馈外无日常必要功能。</string>
+    <string name="purpose_analytics">持续记录你打开过的每个应用页面、具体打开时刻与停留时长，并回传小米服务器（tracking.miui.com）。可直接还原完整日常使用习惯，未发现除遥测外的用户功能。</string>
+    <string name="purpose_vivo">实机数据库已证实后台落库全量已装应用、启动次数与使用时长，并默认获授后台定位、基站、Wi-Fi、系统日志与发短信等 40 项高危权限，回传移动与电信服务器。内含云端动态加载补丁（patch.jar）逻辑，且受系统保护难以直接停用。</string>
+    <string name="purpose_hw_ue">以电话进程身份后台采集双卡 IMEI、IMSI、ICCID、MAC 地址及基站编号，上报中国电信与中国联通。全程通过无 TLS 的明文 HTTP 传输（暴露通信元数据），且绕过常规权限开关（不采集应用列表）。</string>
+    <string name="purpose_hw_sms">在开机或换卡时静默向电信号码 10659401 发送注册短信，内容含机型、版本、MEID、IMEI 及 IMSI。本身无联网权限、不采集应用列表，但以电话进程身份持有短信收发与读取权限。</string>
+    <string name="purpose_hw_dm">以电话进程核心身份常驻后台，持续采集手机号、双卡 IMEI/IMSI、已装与预装应用列表、附近 Wi-Fi、基站与流量并回传移动服务器。绕过用户权限开关、无关闭选项，且支持云端动态加载 patch.jar，实际采集上限无法通过静态代码封顶。</string>
+    <string name="purpose_honor_ue">荣耀版电信与联通终端核查组件，以电话进程身份在后台比对 SIM 卡号与系统版本、定期采集蜂窝信号并上报 VoLTE 状态。可将 SIM 身份与网络环境信息持续回传运营商，常规权限页无法限制。</string>
+    <string name="purpose_honor_sms">荣耀版电信自注册短信组件，在开机、换卡或 IMS 状态变化时后台静默向 10659401 发送注册短信（含卫星注册分支）。会未经提示外传设备与 SIM 标识，且持有短信收发权限。</string>
+    <string name="purpose_honor_dm">荣耀内置的中国移动 Richinfo DM 客户端（支持 CoAP/LWM2M 与 HTTP），持续监听 SIM 卡、5G 与 VoLTE 变化，定期执行心跳、网络与位置信息采集及终端快照上报。后台静默回传运营商，用户无法直接关闭。</string>
+    <string name="purpose_flyme">Flyme 预置的中国移动终端注册与管理组件，通常在后台读取并上报设备与 SIM 卡标识等入网信息。本项目尚未对该包完成独立拆包审计，具体采集上限暂未核实。</string>
+    <string name="purpose_moto">以电话进程身份常驻后台。移动模块采集设备与 SIM 标识、位置、Wi-Fi、应用列表、使用时长与流量并支持云端加载 patch.jar；电信模块通过明文 HTTP 和静默短信（10659401）上报设备、SIM 与基站信息并拦截回执短信。绕过常规权限开关。</string>
+    <string name="purpose_nubia">初代红魔预置的中国电信终端自注册组件，通常在后台读取并上报 IMEI/MEID 与 SIM 卡标识等入网信息。本项目尚未对该包完成独立拆包审计，具体采集范围暂未核实。</string>
 
 </resources>

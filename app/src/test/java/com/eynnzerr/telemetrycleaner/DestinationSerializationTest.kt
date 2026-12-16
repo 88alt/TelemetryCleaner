@@ -25,6 +25,8 @@ class DestinationSerializationTest {
     fun allNavKeys_resolveSerializersReflectivelyForNavKeySerializer() {
         val destinations = listOf(
             Destination.Cleaner,
+            Destination.Guide(dhizuku = false),
+            Destination.Guide(dhizuku = true),
             Destination.Settings,
             Destination.AutoCleanupHistory,
             Destination.PackageDirectory,
@@ -42,9 +44,11 @@ class DestinationSerializationTest {
         val serializer = NavBackStackSerializer(NavKeySerializer<NavKey>())
         val original = NavBackStack<NavKey>(
             Destination.Cleaner,
+            Destination.Guide(dhizuku = true),
             Destination.Settings,
             Destination.PackageDirectory,
             Destination.AutoCleanupHistory,
+            Destination.Guide(dhizuku = false),
         )
 
         val encodedTokens = mutableListOf<Any>()
@@ -54,17 +58,23 @@ class DestinationSerializationTest {
         assertEquals(
             listOf<NavKey>(
                 Destination.Cleaner,
+                Destination.Guide(dhizuku = true),
                 Destination.Settings,
                 Destination.PackageDirectory,
                 Destination.AutoCleanupHistory,
+                Destination.Guide(dhizuku = false),
             ),
             restored.toList(),
         )
+        assertEquals(Destination.Guide(dhizuku = false), restored.last())
+        restored.removeAt(restored.lastIndex)
         assertEquals(Destination.AutoCleanupHistory, restored.last())
         restored.removeAt(restored.lastIndex)
         assertEquals(Destination.PackageDirectory, restored.last())
         restored.removeAt(restored.lastIndex)
         assertEquals(Destination.Settings, restored.last())
+        restored.removeAt(restored.lastIndex)
+        assertEquals(Destination.Guide(dhizuku = true), restored.last())
         restored.removeAt(restored.lastIndex)
         assertEquals(Destination.Cleaner, restored.last())
     }
@@ -78,6 +88,10 @@ class DestinationSerializationTest {
         }
 
         override fun encodeString(value: String) {
+            tokens.add(value)
+        }
+
+        override fun encodeBoolean(value: Boolean) {
             tokens.add(value)
         }
     }
@@ -111,5 +125,7 @@ class DestinationSerializationTest {
         }
 
         override fun decodeString(): String = tokens[cursor++] as String
+
+        override fun decodeBoolean(): Boolean = tokens[cursor++] as Boolean
     }
 }
