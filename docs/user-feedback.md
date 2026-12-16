@@ -31,6 +31,7 @@
 | 小米 17 Pro Max | HyperOS `4.0.5.0.XPBCNXM.D01` | v1.4 · Shizuku | 运营商三项、`MiSightService`、`Analytics` | 5 项均卸载成功（未检出 `SecurityOnetrackService`） | [#31](https://github.com/Eynnzerr/TelemetryCleaner/issues/31) |
 | Redmi K70 | HyperOS `1.0.20.0.UNKCNXM` / Android 14 | v1.4 / v1.5.1-beta.1 · Shizuku | 扫描复测（全部六项） | v1.5 因 Android 12–15 `overlay paths:` 解析截断检出为 0；v1.5.1 修复后复测 6 项、XSpace 及权限页均正常检出 | [#46](https://github.com/Eynnzerr/TelemetryCleaner/issues/46) · [复测截图](https://github.com/Eynnzerr/TelemetryCleaner/issues/46#issuecomment-7122434247) |
 | REDMI K90 Pro Max | HyperOS `4.0.6.0.XPMCNXM.D01` | — | 三项（未逐一列名） | 卸载后正常重启，未卡开机 | [#12 评论](https://github.com/Eynnzerr/TelemetryCleaner/issues/12#issuecomment-6905915536) |
+| REDMI K100（`M786BC`） | HyperOS `4.0.6.0.XHPCNXM` / Android 17 (API 37) | ADB · `app_process`（shell UID 2000） | 运营商三项（SystemHelper 34 / RegService 41 / AutoRegistration 69） | 均卸载成功，重启后未恢复；恢复并再卸载成功；电信/广电双卡分别单卡测试通话、短信、移动数据均正常 | [Discussion #119](https://github.com/Eynnzerr/TelemetryCleaner/discussions/119) |
 | REDMI K100 Pro | — | Shizuku | 运营商三项 | 主空间与 XSpace 均已卸载，使用正常 | [#12](https://github.com/Eynnzerr/TelemetryCleaner/issues/12) |
 | REDMI K100 Pro Max | HyperOS `4.0.8.0.XGNCNXM.D02` | v1.4 · Shizuku | 运营商三项、`MiSightService`、`Analytics` | 截图确认 5 项卸载成功、剩余 0 个已安装（原文字沿用 6 项模板），重启不卡 Logo | [#31 评论](https://github.com/Eynnzerr/TelemetryCleaner/issues/31#issuecomment-7062126228) · [重启反馈](https://github.com/Eynnzerr/TelemetryCleaner/issues/31#issuecomment-7072634316) |
 
