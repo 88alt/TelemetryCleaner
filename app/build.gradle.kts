@@ -32,7 +32,8 @@ android {
 
     defaultConfig {
         applicationId = "com.eynnzerr.telemetrycleaner"
-        minSdk = 29
+        // Lowered from 29 to 28 to support Android 9 (API 28) devices.
+        minSdk = 28
         targetSdk = 37
         versionCode = 9
         versionName = "1.6"

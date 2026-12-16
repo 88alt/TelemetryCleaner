@@ -1,6 +1,7 @@
 package com.eynnzerr.telemetrycleaner.data.packagemanager
 
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.SystemClock
 import com.eynnzerr.telemetrycleaner.data.AndroidUser
 import com.eynnzerr.telemetrycleaner.data.ChangeFailure
@@ -90,6 +91,8 @@ internal class UserListScanException(val issue: PackageScanIssue) : Exception()
 internal class PackageCommands(
     private val executor: PackageExecutor,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
+    /** Selects version-dependent command options; injectable for host-side tests. */
+    private val sdkInt: Int = Build.VERSION.SDK_INT,
 ) {
     /** Resolves the requested directory entries and their states in each visible Android user. */
     suspend fun scan(callerUser: Int, entries: Collection<PackageEntry>, permissionManager: PackageManager?): ScanSnapshot {
@@ -389,7 +392,7 @@ internal class PackageCommands(
             PackageAction.RESTORE -> if (reenable) {
                 listOf("enable", "--user", userId, packageName)
             } else {
-                listOf("install-existing", "--user", userId, "--wait", packageName)
+                restoreExistingCommand(userId, packageName)
             }
         }
         currentCoroutineContext().ensureActive()
@@ -658,6 +661,18 @@ internal class PackageCommands(
     /** Builds a disable request for the exact package and user in the confirmation. */
     private fun ChangeTarget.disableCommand(): List<String> =
         listOf("disable-user", "--user", userId.toString(), packageName)
+
+    /**
+     * Builds an `install-existing` request for a restorable package.
+     *
+     * `--wait` was added in Android 10 (API 29); Android 9 rejects it with
+     * `Error: Unknown option: --wait`, so only pass it on Android 10 and later.
+     */
+    private fun restoreExistingCommand(userId: String, packageName: String): List<String> = buildList {
+        addAll(listOf("install-existing", "--user", userId))
+        if (sdkInt >= Build.VERSION_CODES.Q) add("--wait")
+        add(packageName)
+    }
 
     /** Resolves a target's installation state, including when its whole package record is gone. */
     private fun readUserState(

@@ -1,6 +1,7 @@
 package com.eynnzerr.telemetrycleaner.data.packagemanager
 
 import android.content.pm.PackageManager
+import android.os.Build
 import com.eynnzerr.telemetrycleaner.data.ChangeFailure
 import com.eynnzerr.telemetrycleaner.data.ChangeTarget
 import com.eynnzerr.telemetrycleaner.data.PackageAction
@@ -1401,6 +1402,80 @@ class PackageCommandsTest {
 
         assertTrue(outcome.success)
         assertNull(outcome.failure)
+    }
+
+    @Test
+    fun change_restoreRestorableKeepsInstallExistingWaitOnAndroid10() = runTest {
+        val pkg = "com.vivo.devicereg"
+        val target = ChangeTarget(pkg, 0)
+        var installed = false
+
+        val executor = FakePackageExecutor(
+            onExecute = { args ->
+                if (args.firstOrNull() == "install-existing") {
+                    installed = true
+                    PackageShellResult(0, "Package $pkg installed for user 0")
+                } else {
+                    PackageShellResult(1, "")
+                }
+            },
+            onDump = {
+                PackageShellResult(
+                    0,
+                    packageDump(pkg, userLines = listOf("User 0: installed=$installed hidden=false enabled=0")),
+                )
+            },
+        )
+
+        val outcome = PackageCommands(executor, sdkInt = Build.VERSION_CODES.Q).change(
+            target = target,
+            action = PackageAction.RESTORE,
+            requireVerifiedSystemIdentity = false,
+            captureDenialLog = false,
+        )
+
+        assertTrue(outcome.success)
+        assertEquals(
+            listOf(listOf("install-existing", "--user", "0", "--wait", pkg)),
+            executor.executedCommands,
+        )
+    }
+
+    @Test
+    fun change_restoreRestorableOmitsInstallExistingWaitOnAndroid9() = runTest {
+        val pkg = "com.vivo.devicereg"
+        val target = ChangeTarget(pkg, 0)
+        var installed = false
+
+        val executor = FakePackageExecutor(
+            onExecute = { args ->
+                if (args.firstOrNull() == "install-existing") {
+                    installed = true
+                    PackageShellResult(0, "Package $pkg installed for user 0")
+                } else {
+                    PackageShellResult(1, "")
+                }
+            },
+            onDump = {
+                PackageShellResult(
+                    0,
+                    packageDump(pkg, userLines = listOf("User 0: installed=$installed hidden=false enabled=0")),
+                )
+            },
+        )
+
+        val outcome = PackageCommands(executor, sdkInt = Build.VERSION_CODES.P).change(
+            target = target,
+            action = PackageAction.RESTORE,
+            requireVerifiedSystemIdentity = false,
+            captureDenialLog = false,
+        )
+
+        assertTrue(outcome.success)
+        assertEquals(
+            listOf(listOf("install-existing", "--user", "0", pkg)),
+            executor.executedCommands,
+        )
     }
 
     @Test
