@@ -11,10 +11,16 @@
 - 修复的问题说明
 -->
 
-## [Unreleased]
+## [v1.7] - 2026-12-16
 
-1. 安装最低版本由 Android 10（API 29）下调至 Android 9（API 28），兼容仍在使用的老版本设备；未改动清理逻辑与权限链路。
-2. 修复 Android 9 上恢复已卸载系统组件失败的问题：`cmd package install-existing` 的 `--wait` 参数自 Android 10 起才提供，现按系统版本决定是否传入。
+1. 新增交互式「权限配置指南」页面（覆盖 Shizuku 与 Dhizuku 增强配置步骤、多用户/分身动态预警、vivo 账号与 OriginOS 7 激活排坑说明），并在操作 `com.oplus.olc` / `com.vivo.devicereg` 等受保护组件前主动提示主空间与分身边界；
+2. 全面重写全部 19 项内置组件的详情说明为「隐私风险」，直白列出拆包/抓包核实的敏感数据采集内容与隐私威胁；
+3. 自动清理改为按「空间 + 包名」跟踪通过本应用手动卸载过的系统组件并在重新安装后再次清理，手动恢复或停用后停止跟踪；同步修复华为/荣耀/摩托罗拉 `android.uid.phone`（UID 1001）组件的后台身份校验，以及空跟踪列表下的空间存在性校验；
+4. 正式纳入摩托罗拉 / 联想 `com.motorola.regservice`（拆包核实移动 DM + 电信自注册），并为华为 / 荣耀 `UEInfoCheck` 补齐中国联通归属；
+5. 自定义组件添加流程新增精确包名校验与应用图标/名称预览，同时移除误导性的 Dhizuku 冻结/隐藏回退（保留历史「已隐藏」组件恢复能力）；
+6. 首页顶部概览分离「已安装」与「已停用或已隐藏」计数，优化操作确认弹窗视觉提示，并完善 Shizuku+（`af.shizuku.plus.api`）的检测、拉起与设备所有者发现（[#100](https://github.com/Eynnzerr/TelemetryCleaner/pull/100)）；
+7. 安装最低版本由 Android 10（API 29）下调至 Android 9（API 28），并按系统版本处理 `cmd package install-existing` 的 `--wait` 参数以修复 Android 9 组件恢复失败问题（[#94](https://github.com/Eynnzerr/TelemetryCleaner/pull/94)）；
+8. 同步更新社区机型实测与反馈文档至 2026-12-16（含 [#121](https://github.com/Eynnzerr/TelemetryCleaner/pull/121) 等实机报告）。
 
 ## [v1.6] - 2026-11-26
 
