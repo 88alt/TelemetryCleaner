@@ -597,7 +597,7 @@ private fun SpaceRow(
     )
 }
 
-/** Shows app version and links to project resources in a 3-item Segmented List. */
+/** Shows the app version, distribution details, and links to project resources. */
 @Composable
 internal fun AboutSettings(
     appVersion: String,
@@ -606,12 +606,14 @@ internal fun AboutSettings(
     onOpenProject: () -> Unit,
     onOpenPackageDirectory: () -> Unit,
 ) {
+    var showDistribution by rememberSaveable { mutableStateOf(false) }
+    val itemCount = 4
     SettingsGroup(stringResource(R.string.settings_group_about)) {
         SettingsItem(
             icon = R.drawable.ic_settings_version,
             title = stringResource(R.string.settings_version),
             index = 0,
-            count = 3,
+            count = itemCount,
             supportingContent = {
                 Text(
                     if (checkingForUpdate) stringResource(R.string.settings_version_checking)
@@ -629,21 +631,32 @@ internal fun AboutSettings(
             onClick = onCheckForUpdate,
         )
         SettingsLink(
+            icon = R.drawable.ic_settings_license,
+            title = R.string.settings_distribution,
+            description = R.string.settings_distribution_description,
+            index = 1,
+            count = itemCount,
+            onClick = { showDistribution = true },
+        )
+        SettingsLink(
             icon = R.drawable.ic_settings_project,
             title = R.string.settings_project,
             description = R.string.settings_project_description,
-            index = 1,
-            count = 3,
+            index = 2,
+            count = itemCount,
             onClick = onOpenProject,
         )
         SettingsLink(
             icon = R.drawable.ic_settings_directory,
             title = R.string.package_directory_title,
             description = R.string.settings_directory_description,
-            index = 2,
-            count = 3,
+            index = 3,
+            count = itemCount,
             onClick = onOpenPackageDirectory,
         )
+    }
+    if (showDistribution) {
+        DistributionDialog(onDismiss = { showDistribution = false })
     }
 }
 

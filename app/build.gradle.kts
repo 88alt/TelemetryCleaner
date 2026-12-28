@@ -70,6 +70,30 @@ android {
     }
 }
 
+/** Keeps the offline notice byte-for-byte identical to the repository license. */
+abstract class BundleProjectLicense : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val licenseFile: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun bundle() {
+        licenseFile.get().asFile.copyTo(outputDirectory.file("LICENSE").get().asFile, overwrite = true)
+    }
+}
+
+val projectLicense = rootProject.layout.projectDirectory.file("LICENSE")
+androidComponents.onVariants { variant ->
+    val variantName = variant.name.replaceFirstChar { it.uppercase() }
+    val licenseTask = tasks.register<BundleProjectLicense>("bundle${variantName}ProjectLicense") {
+        licenseFile.set(projectLicense)
+    }
+    checkNotNull(variant.sources.assets).addGeneratedSourceDirectory(licenseTask, BundleProjectLicense::outputDirectory)
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

@@ -26,6 +26,13 @@
     <string name="settings_version">Version</string>
     <string name="settings_version_description">%1$s · Check for updates</string>
     <string name="settings_version_checking">Checking GitHub Releases…</string>
+    <string name="settings_distribution">Official releases and license</string>
+    <string name="settings_distribution_description">Official releases are always free, with no ads or donation requests</string>
+    <string name="distribution_notice">We have never authorized anyone to collect payments on our behalf. If you see a payment or donation request, you may have a third-party build. Check its source before granting Shizuku, Dhizuku, or root access.</string>
+    <string name="distribution_certificate">Installed signing certificate (SHA-256)</string>
+    <string name="distribution_verify">Compare this fingerprint with the signing certificate fingerprint for your version on GitHub Releases. If in doubt, verify the APK with an independent tool.</string>
+    <string name="distribution_certificate_unavailable">Could not read the signing certificate</string>
+    <string name="distribution_license_unavailable">Could not read the bundled MIT license</string>
     <string name="settings_project">Project</string>
     <string name="settings_project_description">GitHub project page</string>
     <string name="settings_theme">Theme</string>

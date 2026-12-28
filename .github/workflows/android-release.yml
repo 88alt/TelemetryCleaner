@@ -17,6 +17,8 @@ jobs:
     if: ${{ !github.event.deleted }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      OFFICIAL_RELEASE: ${{ github.repository == 'Eynnzerr/TelemetryCleaner' }}
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v7
@@ -56,8 +58,10 @@ jobs:
 
           bash ./gradlew :app:assembleRelease --no-configuration-cache --console=plain
 
-      - name: Verify APK and tag
+      - name: Verify APK, signing certificate, license and tag
         id: apk
+        env:
+          OFFICIAL_CERT_SHA256: '1ba42519397788d5c86d983f5316786e3983d5da5853631673ca092b46714d35'
         run: |
           output_dir=app/build/outputs/apk/release
           metadata="$output_dir/output-metadata.json"
@@ -68,20 +72,46 @@ jobs:
           fi
 
           apk="$output_dir/$(jq -er '.elements[0].outputFile' "$metadata")"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
           asset="$RUNNER_TEMP/TelemetryCleaner-${GITHUB_REF_NAME}.apk"
           cp "$apk" "$asset"
+
+          report="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$asset")"
+          # Compare all signer lines so a missing or additional signer also fails.
+          cert="$(awk '/^Signer #[0-9]+ certificate SHA-256 digest: / {print $NF}' <<< "$report")"
+          if [[ "$OFFICIAL_RELEASE" == "true" && "$cert" != "$OFFICIAL_CERT_SHA256" ]]; then
+            echo "::error::APK signing certificate does not match the official fingerprint."
+            exit 1
+          fi
+          if ! unzip -p "$asset" assets/LICENSE | cmp - LICENSE; then
+            echo "::error::The APK must contain an exact copy of LICENSE in assets/."
+            exit 1
+          fi
+
           printf 'path=%s\n' "$asset" >> "$GITHUB_OUTPUT"
+          printf 'cert=%s\n' "$cert" >> "$GITHUB_OUTPUT"
 
       - name: Generate release notes
         id: notes
+        env:
+          RELEASE_APK: ${{ steps.apk.outputs.path }}
+          CERT_SHA256: ${{ steps.apk.outputs.cert }}
         run: |
           notes_file="$RUNNER_TEMP/release-notes.md"
+          digest="$(sha256sum "$RELEASE_APK")"
+          {
+            if [[ "$OFFICIAL_RELEASE" == "true" ]]; then
+              echo '> [!IMPORTANT]'
+              echo '> **TelemetryCleaner 官方版永久免费，无广告、无付费功能、无打赏入口。** 我们从未委托任何第三方收款。授予 Shizuku、Dhizuku 或 Root 权限前，请核对安装包来源。[官方声明与验签方法](https://github.com/Eynnzerr/TelemetryCleaner/discussions/149)'
+              echo
+              echo '- 官方包名 `com.eynnzerr.telemetrycleaner`'
+            fi
+            printf -- '- 签名证书 SHA-256 `%s`\n' "$CERT_SHA256"
+            printf -- '- 本版 APK 文件 SHA-256 `%s`\n\n' "${digest%% *}"
+          } > "$notes_file"
           python3 .github/scripts/generate-release-notes.py \
             --tag "$GITHUB_REF_NAME" \
             --repo "$GITHUB_REPOSITORY" \
-            --changelog CHANGELOG.md \
-            --output "$notes_file"
+            --changelog CHANGELOG.md >> "$notes_file"
           printf 'path=%s\n' "$notes_file" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
