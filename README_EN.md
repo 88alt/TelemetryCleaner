@@ -2,11 +2,32 @@
 
 [简体中文](README.md) · **English**
 
+> [!IMPORTANT]
+> **The official TelemetryCleaner app will always be free, with no ads, paid features, or donation prompts.** We have never authorized anyone to collect money on our behalf.
+> A third-party version adds donation prompts and analytics. Download the official APK from [GitHub Releases](https://github.com/Eynnzerr/TelemetryCleaner/releases/latest) and verify its source before granting Shizuku, Dhizuku, or root access. [Read the official announcement in Chinese](https://github.com/Eynnzerr/TelemetryCleaner/discussions/149).
+
+<details>
+<summary>Verify the official APK and signing certificate</summary>
+
+The official package name is `com.eynnzerr.telemetrycleaner`. Compare the SHA-256 fingerprint of the signing certificate with the value below.
+
+```text
+1ba42519397788d5c86d983f5316786e3983d5da5853631673ca092b46714d35
+```
+
+Run [apksigner from the Android SDK](https://developer.android.com/tools/apksigner) on your computer. Replace the example filename with the name of the APK you downloaded.
+
+```sh
+apksigner verify --verbose --print-certs TelemetryCleaner-v1.7.apk
+```
+
+Check that the output includes `Verifies` and `Number of signers: 1`, and that `Signer #1 certificate SHA-256 digest` exactly matches the fingerprint above. To verify the **SHA-256 hash of the APK file**, compare it with the file hash on the [release page for that version](https://github.com/Eynnzerr/TelemetryCleaner/releases). The file hash changes with each release.
+
+</details>
+
 > Carriers may legitimately need to collect data to connect devices to their networks, register them automatically, maintain the network, and troubleshoot problems. This project is for educational purposes only. It explores how Android manages system packages.
 
 TelemetryCleaner detects carrier components bundled with Android firmware for mainland China. For each user space, you can see which components are installed, review their permissions, and uninstall or restore them.
-
-[Download the latest release](https://github.com/Eynnzerr/TelemetryCleaner/releases/latest)
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home screen showing the Shizuku connection status and detected carrier components" width="235">

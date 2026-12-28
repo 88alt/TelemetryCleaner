@@ -2,9 +2,32 @@
 
 **简体中文** · [English](README_EN.md)
 
+> [!IMPORTANT]
+> **TelemetryCleaner 官方版永久免费，无广告、无付费功能、无打赏入口。** 我们从未委托任何第三方收款。
+> 部分第三方修改版加入了打赏入口和统计组件。请从 [GitHub Releases](https://github.com/Eynnzerr/TelemetryCleaner/releases/latest) 下载官方 APK，在授予 Shizuku、Dhizuku 或 Root 权限前核对来源。[阅读官方声明](https://github.com/Eynnzerr/TelemetryCleaner/discussions/149)
+
+<details>
+<summary>如何核对官方 APK 和签名证书</summary>
+
+官方包名为 `com.eynnzerr.telemetrycleaner`。官方签名证书指纹（SHA-256）如下。
+
+```text
+1ba42519397788d5c86d983f5316786e3983d5da5853631673ca092b46714d35
+```
+
+在电脑上用 [Android SDK 的 apksigner](https://developer.android.com/tools/apksigner) 验证下载的 APK。请将命令中的文件名换成实际下载的文件名。
+
+```sh
+apksigner verify --verbose --print-certs TelemetryCleaner-v1.7.apk
+```
+
+确认输出包含 `Verifies`、`Number of signers: 1`，且 `Signer #1 certificate SHA-256 digest` 与上方指纹完全一致。若核对 **APK 文件的 SHA-256**，请使用[对应版本发布页](https://github.com/Eynnzerr/TelemetryCleaner/releases)上的文件哈希。文件哈希会随版本变化。
+
+</details>
+
 > 运营商为终端入网、自注册、网络运维和故障排查，确有在相应场景收集必要数据的实际需求！本项目仅供学习，用于了解 Android 系统包管理机制。
 
-TelemetryCleaner 可以检测国行 Android 固件预置的运营商组件，查看各空间的安装状态和权限，并管理卸载与恢复。下载： [GitHub Releases](https://github.com/Eynnzerr/TelemetryCleaner/releases/latest)
+TelemetryCleaner 可以检测国行 Android 固件预置的运营商组件，查看各空间的安装状态和权限，并管理卸载与恢复。
 
 <p>
   <img src="docs/screenshots/home.png" alt="主页展示 Shizuku 连接状态和运营商组件" width="235">
